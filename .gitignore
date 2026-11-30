@@ -27,3 +27,6 @@ Thumbs.db
 
 # Marketing/launch drafts — scratch, not versioned (deleted after posting)
 docs/marketing/
+
+# Superpowers scratch (brainstorming mockups, SDD workspaces) — /ship's verifyCommit aborts on untracked files
+.superpowers/
