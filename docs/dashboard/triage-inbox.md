@@ -12,7 +12,7 @@ Einträge tragen `[Cloud]`) und den lokalen Task `violet-nightly-triage` (Live-S
 
 **Hinweis 2026-12-10:** Die Cloud-Routine ist seit 2026-09-02 aus, und der lokale Task laeuft nicht mehr nachts; die Beschreibung oben ist der Stand von August/September. Einträge mit `[Cloud]` und die Beobachtungen zu Routine-Läufen (Detached-HEAD, `package-guard`/`validate` im Routine-Prompt) sind historisch und werden erst mit M10.7 neu bewertet. Bis dahin pflegt der Mensch die Datei von Hand.
 
-**Stand:** 2026-12-10 (M10.0-Housekeeping; die Cloud-Routine ist seit 2026-09-02 aus, Wiederbelebung als M10.7 geplant; die drei Eintraege „Neu (2026-09-21)“ warten auf Entscheidung)
+**Stand:** 2026-12-10 (M10.0-Housekeeping; die Cloud-Routine ist seit 2026-09-02 aus, Wiederbelebung als M10.7 geplant; die drei Eintraege „Neu (2026-09-21)“ sind erledigt bzw. gegenstandslos)
 
 ## Offen
 
@@ -27,10 +27,6 @@ Einträge tragen `[Cloud]`) und den lokalen Task `violet-nightly-triage` (Live-S
 - 2026-08-17 · Routine/Lücke (WIEDERAUFGENOMMEN; **Ursache am 2026-08-24 gefunden**) · Nachtrag Checkpoint M9.0: `mcp__scheduled-tasks__list_scheduled_tasks` zeigt den Task `violet-nightly-triage` mit **`enabled: false`** und `lastRunAt: 2026-08-17T09:53:42Z`. Der Task ist also schlicht **deaktiviert** — nicht „Rechner aus/Standby", wie zweimal vermutet. Damit erklärt sich auch die zweite, bis dahin unbemerkte Lücke **2026-08-18 bis 2026-08-24 (sieben weitere Nächte ohne Lauf)**. Wann und wodurch er deaktiviert wurde, ist nicht rekonstruierbar (die Task-API führt keine Änderungshistorie) — genau diese Blindheit behebt der Umzug in die Cloud-Routine, deren Läufe eine Historie haben. Der ursprüngliche Handlungsvorschlag „Lücken-Selbsttest einbauen" ist damit **hinfällig**; der Eintrag bleibt offen, bis die 7 Cloud-Läufe der Beobachtung darüber durch sind. Stand 2026-08-31: die 7 Cloud-Läufe sind mit diesem Lauf durch (siehe „Parallelbetrieb"-Eintrag 2026-08-24) — Entscheidung steht an, bleibt bis dahin offen.
 - 2026-08-17 · Routine/Lücke (historischer Befund) · **Zwölf Nächte ohne `chore(triage)`-Commit: 2026-08-05 bis 2026-08-16.** Letzter Lauf davor `ae56f8e` (2026-08-04), nächster dieser hier (2026-08-17). Das ist der zweite Ausfall dieser Art — die erste Lücke (07-23…07-27, fünf Nächte) wurde am 2026-07-30 mit der Auflage „bricht die Kette erneut, neu aufnehmen" geschlossen; diese Auflage greift jetzt. Befundlage identisch zum ersten Mal: der Commit-Schritt der Routine funktioniert (dieser Lauf committet normal), und die Scheduler-API liefert keine Lauf-Historie, mit der sich „gar nicht gestartet" von „gestartet und abgebrochen" unterscheiden ließe. Zwei Lücken in vier Wochen sprechen aber gegen einmaligen Zufall (Rechner aus/Standby bleibt die plausibelste Ursache, unbelegt). **Handlungsvorschlag für die nächste Milestone-/Checkpoint-Session:** die Routine so ergänzen, dass sie die Lücke selbst erkennt und meldet (z. B. Vergleich `Stand:`-Datum gegen heute beim Start), damit ein Ausfall nicht erst beim manuellen Nachlesen auffällt; alternativ Scheduler-Konfiguration auf Catch-up-Verhalten prüfen.
 
-## Neu (2026-09-21)
-
-- 2026-09-21 · News-Review (W35–W37, v2.1.269) · **CLAUDE.md §11 Modellpalette:** W36 bringt Claude Fable 5.1 (Alias `fable` wählt es; `claude-fable-5-1`). Die Palettenzeile nennt noch „Claude Fable 5" — bei nächster Gelegenheit prüfen und ggf. die eine Zeile anpassen (§11: nur diese Zeile editieren).
-- 2026-09-21 · News-Review (W36) · **Auto-Mode-Klassifikator fragt jetzt vor dem ersten Lesen außerhalb der Arbeitsverzeichnisse** (und blockt Metadata-Endpoint/Geschwister-Container). Unbeaufsichtigte Routinen, die Nachbar-Repos lesen (z. B. der News-Review-Lauf), könnten daran hängen — bei ausbleibenden Läufen zuerst dort suchen. Geprüft: kein `bypassPermissions`-`defaultMode` in `.claude/settings*.json` (W36 macht ihn dort wirkungslos) — keine Aktion.
 ## Neu (2026-09-02)
 
 - 2026-09-02 · Lauf [Cloud] · npm ci sauber (5 packages) · npm test 461 Tests / pass 459 / fail 0 / skipped 2 / todo 0 (5,996 s) · Versions-Sync app.json == .homeycompose/app.json OK (0.8.0) · letzter CI-Lauf 33484004286 (#163, main, schedule, completed/success, 2026-09-01T07:49:34Z), head_sha 6415c42 == aktueller HEAD nach Sync · `gh`-CLI weiterhin nicht installiert, GitHub-MCP-Tools als Ersatz genutzt (erwartet, kein Handlungsbedarf).
@@ -39,6 +35,8 @@ Einträge tragen `[Cloud]`) und den lokalen Task `violet-nightly-triage` (Live-S
 
 ## Erledigt (2026-12-10)
 
+- 2026-09-21 · News-Review (W35–W37, v2.1.269) · **CLAUDE.md §11 Modellpalette** → **gegenstandslos 2026-12-10** (M10.0-Nachlauf): Das v2-CLAUDE.md hat keinen §11 mehr; die Tier-Zeile steht unter „Environment facts“ und ist nicht betroffen.
+- 2026-09-21 · News-Review (W36) · **Auto-Mode-Klassifikator** → **erledigt 2026-12-10**: Der Eintrag nannte selbst „keine Aktion“ (kein `bypassPermissions`-`defaultMode` in `.claude/settings*.json`); Nutzer hat bestätigt.
 - 2026-09-21 · News-Review (W36) · **`/skill-doctor`** (v2.1.252+) einmal interaktiv laufen lassen: zeigt Kontextkosten und Nutzung je Skill — bei der langen Skill-Liste dieses Setups Kandidat für Abschalten ungenutzter Skills. W37 `claude plugin eval` betrifft nur das Framework-Repo (siehe dortiges Ledger). **ERLEDIGT 2026-12-10 (Nutzer, TS-VENOM-1):** 10 Skills geladen, zusammen ~450 Tokens Kontext; alle mit 0 Nutzungen, weil die Zählung auf dieser Maschine erst seit 2026-11-30 läuft (nur Housekeeping seither). Kein Abschalten nötig; ein Lauf nach dem nächsten Implementierungs-Milestone ist aussagekräftiger.
 
 ## Erledigt (2026-09-03)
