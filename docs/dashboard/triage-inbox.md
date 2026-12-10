@@ -1,20 +1,18 @@
 # Triage-Inbox
 
-Befund-Sammlung der Triage-Routine — **jede neue Milestone-Session liest diese Datei zuerst**
-(CLAUDE.md, Workflow). Die Routine pflegte die Abschnitte (Einträge wandern), sie hängt nicht endlos an.
+Nächtliche Befund-Sammlung der Triage-Routine (M4.8, Spec §4) —
+**jede neue Milestone-Session und der release-readiness-Subagent lesen diese Datei zuerst**
+(CLAUDE.md §7). Die Routine pflegt die Abschnitte (Einträge wandern), sie hängt nicht endlos an.
 
-Von 2026-08-24 bis 2026-09-02 gab es **zwei** Routinen: den Cloud-Teil
+Seit 2026-08-24 (Checkpoint M9.0, Vorschlag A5) gibt es **zwei** Routinen: den Cloud-Teil
 `violet-nightly-triage-cloud` (Claude-Routine `trig_01B8QrhLtN8zvdfWuF5iAmNP`, täglich 02:47 UTC
-= 04:47 Berlin, Sonnet, eigener Cloud-Checkout, committete **und pushte** die Inbox auf `main`;
+= 04:47 Berlin, Sonnet, eigener Cloud-Checkout, committet **und pusht** die Inbox auf `main`;
 Einträge tragen `[Cloud]`) und den lokalen Task `violet-nightly-triage` (Live-Smoke,
 `homey app validate`, alles was den Pool-Controller braucht).
 
-**Pausiert seit 2026-09-02 (Entscheidung 2026-12-10, M10.0):** Die Cloud-Routine ist deaktiviert
-(`enabled: false`, letzter Lauf 2026-09-02 02:47 UTC), der lokale Task schon seit 2026-08-17. Beide
-bleiben aus. Diese Datei wird bis zur Wiederbelebung nur von Hand gepflegt; die Einträge unten sind
-Stand 2026-09-03. Wiederbelebung als eigener Milestone: Dashboard **M10.1**.
+**Hinweis 2026-12-10:** Die Cloud-Routine ist seit 2026-09-02 aus, und der lokale Task laeuft nicht mehr nachts; die Beschreibung oben ist der Stand von August/September. Einträge mit `[Cloud]` und die Beobachtungen zu Routine-Läufen (Detached-HEAD, `package-guard`/`validate` im Routine-Prompt) sind historisch und werden erst mit M10.7 neu bewertet. Bis dahin pflegt der Mensch die Datei von Hand.
 
-**Stand:** 2026-09-03 (Live-Test-Fund 0.9.0 behoben in 0.9.1, nach Cloud-Triage-Lauf 2026-09-02)
+**Stand:** 2026-12-10 (M10.0-Housekeeping; die Cloud-Routine ist seit 2026-09-02 aus, Wiederbelebung als M10.7 geplant; die drei Eintraege „Neu (2026-09-21)“ warten auf Entscheidung)
 
 ## Offen
 

@@ -1,4 +1,4 @@
-# CLAUDE.md · skill-agentic-loop-framework-V2 · since fable-5.1 · last ablation: 2026-09
+# CLAUDE.md · skill-agentic-loop-framework-V2 · since fable-5.1 · last ablation: 2026-12
 
 ## Project
 Violet pool-controller app for Homey Pro (Homey Apps SDK v3, plain Node). Platform conventions: @HOMEY.md.
@@ -16,7 +16,7 @@ Layout: pure logic in lib/ (unit-tested, total functions: bad input ⇒ null, ne
 - Substantive change → `/ship <task>`. The human triages confirmed findings and decides push and merge.
 - After brainstorming, commit the approved design doc and hand the human `/ship <design-doc path>` to type; skip superpowers:writing-plans and its executors (subagent-driven-development, executing-plans).
 - New attack surface (write path, network listener, credentials) → a short threat note in docs/superpowers/security/ before implementing.
-- A new milestone session reads docs/dashboard/triage-inbox.md first. The nightly routine that fed it is paused since 2026-09-02 (revival: dashboard M10.1); until then the inbox only changes by hand.
+- The nightly cloud routine is off since 2026-09 (revival planned as M10.7); until then docs/dashboard/triage-inbox.md is maintained by hand. A new milestone session reads it first.
 - Fix the process, not the instance: a repeated mistake becomes a test, a line in the adversary's search space, or one line here — in that order. A new hook only for a must-never.
 
 ## Must never (the first two are hook-enforced by the plugin — never weaken a hook to get past it)
