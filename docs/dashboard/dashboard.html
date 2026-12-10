@@ -101,7 +101,7 @@
 window.DASHBOARD_STATUS = {
   project: "Violet Homey App",
   subtitle: "Homey Pro App für den PoolDigital „Violet“ Pool-Controller",
-  updatedAt: "2026-09-28",
+  updatedAt: "2026-12-10",
   workflow: ["Brainstorming", "Spec", "Plan", "Implementierung (SDD)", "Validate + Push"],
   milestones: [
     {
@@ -975,7 +975,7 @@ DONE-BEDINGUNGEN (transcript-verifizierbar; Klartext-Fallback solange Claude Cod
     {
       id: "M9.4",
       title: "Framework-Hooks als Plugin (B1)",
-      status: "todo",
+      status: "done",
       recommendedModel: { model: "Claude Sonnet 5", effort: "high", why: "Architektur-/Migrationsarbeit mit moderater Ambiguitaet (Plugin-Packaging, Hook-Aufloesung ueber CLAUDE_PLUGIN_ROOT, Zwei-Repo-Sync), aber ohne neue Angriffsflaeche und ohne GO/NO-GO-Urteil — Workhorse mit hohem Effort statt Flagship (§11). Der Setup-Tuning-Plan nannte den Implementer-Tier; §11 kennt fuer Milestone-Sessions nur Workhorse/Flagship, daher Workhorse high." },
       startedAt: null,
       finishedAt: null,
@@ -991,7 +991,8 @@ DONE-BEDINGUNGEN (transcript-verifizierbar; Klartext-Fallback solange Claude Cod
       currentActivity: null,
       runtime: null,
       log: [
-        { at: "2026-08-23", note: "Als eigenes Milestone angelegt (aus Vorschlag B1 des Setup-Tuning-Artifacts, dort als M9.4 benannt). Empfohlene Reihenfolge: nach M9.0 (Block b stellt die Hook-Registrierung ohnehin um)." }
+        { at: "2026-08-23", note: "Als eigenes Milestone angelegt (aus Vorschlag B1 des Setup-Tuning-Artifacts, dort als M9.4 benannt). Empfohlene Reihenfolge: nach M9.0 (Block b stellt die Hook-Registrierung ohnehin um)." },
+        { at: "2026-12-01", note: "obsolet seit v2 (M10.0, vom Nutzer bestaetigt); Steps unveraendert." }
       ],
       prompt: `UMGEBUNG: Zwei Repos lokal — C:/Users/TorstenSturm/source/repos/VioletApp (Konsument) und C:/Users/TorstenSturm/source/repos/skill-agentic-loop-framework (Plugin-Quelle). Claude Code in VioletApp starten; fuer Framework-Aenderungen eigenen Worktree/Checkout nutzen (CLAUDE.md §9).
 
@@ -1062,23 +1063,25 @@ NO-ACTION: Ist eine Retro-Quelle fuer einen Schritt leer (z. B. keine Klasse mit
     {
       id: "M10.0",
       title: "Housekeeping (Framework v2)",
-      status: "todo",
-      recommendedModel: { model: "Claude Sonnet 5", effort: "medium", why: "Vier der fuenf Schritte sind Mechanik (Cleanup, Plugin-Inventar, Memory-Diff, Handover); die Retro (Schritt 4) verlangt ein Urteil ueber Klassifikationswoerter und Ablation-Log, das der Mensch am Ende ohnehin triagiert. Workhorse medium, kein Flagship." },
-      startedAt: null,
-      finishedAt: null,
-      commit: null,
+      status: "done",
+      recommendedModel: { model: "Claude Sonnet 5.5", effort: "medium", why: "Vier der fuenf Schritte sind Mechanik (Cleanup, Plugin-Inventar, Memory-Diff, Handover); die Retro (Schritt 4) verlangt ein Urteil ueber Klassifikationswoerter und Ablation-Log, das der Mensch am Ende ohnehin triagiert. Workhorse medium, kein Flagship." },
+      startedAt: "2026-12-01",
+      finishedAt: "2026-12-10",
+      commit: "claude/project-thread-nhhccm",
       summary: "Erstes Housekeeping unter skill-agentic-loop-framework-V2, zwischen M9.9 und dem naechsten Implementierungs-Milestone (M9.3 oder M10.4, Nutzerwahl). Fuenf Schritte nach docs/superpowers/notes/2026-09-28-housekeeping-v2.md: Branch-/Worktree-Cleanup (inkl. Dashboard-Eintraege mit v1-Praemisse: M9.4, M10.3), Plugin-Inventar + Quellen gelesen (v1-Plugin noch aktiv, V2 doppelt registriert), Memory-Konsolidierung (Diff seit 2026-09-28), Retro + Ablation-Entscheidung aus den drei realen Quellen (Freigabedateien, Ablation-Log, versions.md), Handover-Notiz. Entfallen gegenueber v1 und warum: siehe Notiz.",
       steps: [
-        { label: "Branch-/Worktree-Cleanup", done: false },
-        { label: "Plugin-Inventar + Quellen gelesen", done: false },
-        { label: "Memory-Konsolidierung", done: false },
-        { label: "Retro + Ablation-Entscheidung", done: false },
-        { label: "Handover-Notiz", done: false }
+        { label: "Branch-/Worktree-Cleanup", done: true },
+        { label: "Plugin-Inventar + Quellen gelesen", done: true },
+        { label: "Memory-Konsolidierung", done: true },
+        { label: "Retro + Ablation-Entscheidung", done: true },
+        { label: "Handover-Notiz", done: true }
       ],
       currentActivity: null,
       runtime: null,
       log: [
-        { at: "2026-09-28", note: "Eintrag in M9.9 auf den v2-Ablauf umgeschrieben (fuenf Schritte statt neun Checkpoint-Schritte; Quellen: docs/superpowers/notes/2026-09-28-housekeeping-v2.md). Bekannte Startlage: v1-Plugin agentic-loop-framework noch enabled (user 0.1.36 / project 0.1.34), V2 doppelt (user 0.1.1 / project 0.1.0), Branches worktree-v2-bootstrap, worktree-framework-v2-ablation, worktree-m9.4-hooks-plugin (lokal+origin) als Cleanup-Kandidaten." }
+        { at: "2026-09-28", note: "Eintrag in M9.9 auf den v2-Ablauf umgeschrieben (fuenf Schritte statt neun Checkpoint-Schritte; Quellen: docs/superpowers/notes/2026-09-28-housekeeping-v2.md). Bekannte Startlage: v1-Plugin agentic-loop-framework noch enabled (user 0.1.36 / project 0.1.34), V2 doppelt (user 0.1.1 / project 0.1.0), Branches worktree-v2-bootstrap, worktree-framework-v2-ablation, worktree-m9.4-hooks-plugin (lokal+origin) als Cleanup-Kandidaten." },
+        { at: "2026-12-01", note: "gestartet (Cloud-Session, Sonnet 5.5). Vorab: PR #25 und Framework-PR #2 gemergt (2026-11-30); Archiv-Tag nicht nach GitHub gepusht (GH007, oeffentliches Repo) — archiviert als git-Bundle auf TS-VENOM-1." },
+        { at: "2026-12-10", note: "abgeschlossen. (1) PR #21 mit Kommentar geschlossen, drei Remote-Branches geloescht, M9.4/M10.3 obsolet seit v2; Archiv-Tag nicht gepusht (GH007) sondern als Bundle auf TS-VENOM-1. (2) Inventar: V2 user 0.1.3, project-Kopie noch registriert (Uninstall beim Nutzer), v1-Plugin nicht installiert. (3) Memory: 7 von 17 Dateien angepasst, Index nachgezogen. (4) 4a/4c nichts zu tun, 4b Ablation-Log-Zeile (Plattform, Superpowers 7.0.2), 4d Nightly stillgelegt + CLAUDE.md-Zeile angepasst, Wiederbelebung als M10.7, 4e Inbox-Stand 2026-12-10, drei Eintraege warten auf Nutzer. (5) Handover-Notiz." }
       ],
       prompt: `UMGEBUNG: Repo liegt lokal unter C:/Users/TorstenSturm/source/repos/VioletApp. Claude Code in diesem Ordner starten, eigener Worktree (npm ci zuerst); alle Pfade unten sind repo-relativ. Plugin skill-agentic-loop-framework-V2 ist installiert (Quelle: C:/Users/TorstenSturm/source/repos/skill-agentic-loop-framework-V2). Memory liegt unter C:/Users/TorstenSturm/.claude/projects/C--Users-TorstenSturm-source-repos-VioletApp/memory/.
 
@@ -1110,7 +1113,7 @@ NO-ACTION: Ist eine Retro-Quelle leer oder ohne Klasse mit drei Treffern, ist "n
     {
       id: "M10.3",
       title: "Framework-Templates: PR-Babysitter, Fehlersichtbarkeit, Hill-Climbing (D2–D4)",
-      status: "todo",
+      status: "done",
       recommendedModel: { model: "Claude Sonnet 5", effort: "medium", why: "Drei kleine, klar umrissene Template-/Doku-Artefakte im Framework-Repo (Loop-Prompt, Test-Konvention, Prompt-Baustein) — Schreibarbeit mit wenig Ambiguitaet, kein neuer Code-Pfad, keine Angriffsflaeche. Workhorse medium." },
       startedAt: null,
       finishedAt: null,
@@ -1126,7 +1129,8 @@ NO-ACTION: Ist eine Retro-Quelle leer oder ohne Klasse mit drei Treffern, ist "n
       currentActivity: null,
       runtime: null,
       log: [
-        { at: "2026-08-24", note: "Angelegt aus D2–D4 des Setup-Tuning-Nachtrags (Abschnitt 7 des Artifacts)." }
+        { at: "2026-08-24", note: "Angelegt aus D2–D4 des Setup-Tuning-Nachtrags (Abschnitt 7 des Artifacts)." },
+        { at: "2026-12-01", note: "obsolet seit v2 (M10.0, vom Nutzer bestaetigt); Steps unveraendert." }
       ],
       prompt: `UMGEBUNG: Zwei Repos lokal — C:/Users/TorstenSturm/source/repos/skill-agentic-loop-framework (Hauptarbeitsort) und C:/Users/TorstenSturm/source/repos/VioletApp (Konsument, Dashboard). Claude Code in VioletApp starten; Framework-Aenderungen in eigenem Worktree/Checkout (CLAUDE.md §9).
 
@@ -1278,6 +1282,41 @@ NO-ACTION: Findet die Routine kein reproduzierbares Finding, ist ein leerer Lauf
         { at: "2026-09-10", note: "Nutzer-Stopp: 'die Fixes erzeugen neue Defekte, die Fixes dann wieder welche'. Retro: Review-Tiefe muss dem Einsatz entsprechen — xhigh-Recall auf jedem Diff eines Messwerkzeugs erzeugt Fix-Spiralen. Branch als Tag archiviert, skill-agentic-loop-framework-V2 als Skelett angelegt (Smoke-Test 11/11). Naechster Schritt: das naechste echte Milestone mit /ship fahren; was fehlt, wird geloggt und einzeln zurueckgeholt." }
       ],
       prompt: null
+    }
+    ,{
+      id: "M10.7",
+      title: "Nightly-Triage-Routine wiederbeleben (v2)",
+      status: "todo",
+      recommendedModel: { model: "Claude Opus 5.5", effort: "medium", why: "Entwurfsarbeit mit Tradeoffs (Prompt, Schreibweg, Netzzugang, Must-never-Abgrenzung); die Umsetzung danach ist Mechanik." },
+      startedAt: null,
+      finishedAt: null,
+      commit: null,
+      summary: "Aus M10.0 (Schritt 4d): Die Cloud-Routine violet-nightly-triage-cloud (trig_01B8QrhLtN8zvdfWuF5iAmNP) ist seit 2026-09-02 aus; ihr Prompt ist v1 (claude-sonnet-5, package-guard, CLAUDE.md-Paragraf 9, homey app validate). Neu aufsetzen unter skill-agentic-loop-framework-V2 mit Sonnet 5.5. Offene Entwurfsfragen: Schreibt die Routine weiter direkt auf main (steht im Widerspruch zu Must-never 'git push ohne ausdrueckliches Ja') oder legt sie taeglich einen PR/Branch an? Was liefert sie wirklich (Testlauf, CI-Status, Versions-Sync, News-Review) und was davon braucht niemand? Ist gh in der Cloud-Umgebung verfuegbar? Nach Abschluss: CLAUDE.md-Zeile zur Routine und das Inbox-Intro wieder auf den Ist-Stand bringen.",
+      steps: [
+        { label: "Ist-Prompt lesen, gegen v2 und Must-never abgleichen", done: false },
+        { label: "Zielbild freigeben lassen (Liefergegenstand, Schreibweg, Taktung)", done: false },
+        { label: "Neuen Prompt entwerfen (Sonnet 5.5, ohne homey app validate)", done: false },
+        { label: "Routine aktualisieren + Probelauf (nach Nutzer-Ja)", done: false },
+        { label: "CLAUDE.md-Zeile + Triage-Inbox-Intro anpassen", done: false }
+      ],
+      currentActivity: null,
+      runtime: null,
+      log: [
+        { at: "2026-12-10", note: "Angelegt aus M10.0 Schritt 4d: Nutzer entschied 'stilllegen' (CLAUDE.md-Zeile auf Ist-Stand) und Wiederbelebung als eigener Milestone im 10er-Block." }
+      ],
+      prompt: `Violet Homey Pro App — Milestone M10.7 (Nightly-Triage-Routine wiederbeleben, v2).
+
+Vorab: Ziel ist unklar im Detail — erst den Nutzer ausfragen und das Zielbild freigeben lassen, dann bauen (keine Superpowers-Prozess-Skills fuer die Mechanik; Brainstorming nur fuer den Entwurf, danach /ship <Design-Doc> vom Nutzer).
+
+Lies zuerst docs/dashboard/triage-inbox.md und docs/superpowers/notes/2026-12-10-handover.md. Hole den heutigen Prompt der Routine violet-nightly-triage-cloud (Scheduled Task trig_01B8QrhLtN8zvdfWuF5iAmNP, deaktiviert seit 2026-09-02) und gleiche ihn gegen CLAUDE.md ab.
+
+Beim Start den M10.7-Eintrag in docs/dashboard/dashboard.html (nur Datenblock window.DASHBOARD_STATUS) auf status "active" + startedAt + Log-Zeile setzen; am Ende "done", finishedAt, Steps, Log, Commit.
+
+/goal Zielbild vom Nutzer freigegeben; neuer Routine-Prompt vom Nutzer freigegeben; Probelauf mit Ausgabe im Transcript; CLAUDE.md-Zeile und Inbox-Intro entsprechen dem Ist-Stand; der Datenblock parst (node -e mit vm); M10.7 steht auf done.
+
+SCOPE-NEGATIV: Renderer in dashboard.html unberuehrt; Routine nicht ohne Nutzer-Ja aktivieren oder aendern; kein Schreiben auf main ohne ausdrueckliche Nutzer-Entscheidung; keine Credentials im Prompt oder Log.
+
+/remote-control M10.7 — Nightly-Triage-Routine (v2)`
     }
   ]
 };
