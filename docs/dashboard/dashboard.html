@@ -101,7 +101,7 @@
 window.DASHBOARD_STATUS = {
   project: "Violet Homey App",
   subtitle: "Homey Pro App für den PoolDigital „Violet“ Pool-Controller",
-  updatedAt: "2026-09-28",
+  updatedAt: "2026-12-10",
   workflow: ["Brainstorming", "Spec", "Plan", "Implementierung (SDD)", "Validate + Push"],
   milestones: [
     {
@@ -737,7 +737,8 @@ window.DASHBOARD_STATUS = {
         { at: "2026-07-27", note: "Session gestartet (Fable 5, --permission-mode auto). Triage-Inbox gesichtet: alles grün (Nightly 2026-07-22: 311 Tests fail 0, validate publish PASS), keine Blocker. M5.5 im selben Zug geschlossen (User-Bestätigung). Brainstorming/Design started." },
         { at: "2026-07-29", note: "Brainstorming abgeschlossen (User-Entscheide: Flow-Actions + Timeline; Füllwasser als Wasserwerks-Rohwerte °dH/K_S4,3/pH mit Ca-Anteil-Annahme 75%; Kadenz = Bandwechsel-Edge + auf Abruf; M3-Kopplung nur lesend; Rechenkern Ansatz A = Dosierfaktoren + computeLSI-Verifikation; Dosiermittel-Palette als Settings-Dropdowns auf User-Wunsch). Spec geschrieben + committet (a0f6287, Worktree-Branch worktree-m8.1-water-balance-advisor) und vom User freigegeben. §5-Check: keine neue Angriffsfläche, Threat-Model mit Begründung übersprungen (Spec §10). Worktree mit npm ci + Baseline 311/311 grün." },
         { at: "2026-07-29", note: "Plan (8 Tasks, c4dab47) + SDD komplett: Tasks 1-7 je Implementer-Subagent (Sonnet mechanisch / Opus Integration+Text) + Task-Review (inherit=Fable), alle Approved; 1 Important-Fix in Task 4 (vakuoser Truncation-Test, mit Mutation-Check verifiziert). Final-Review (Fable): CRITICAL gefunden — pH-Säure-Empfehlung beschrieb 3 inkonsistente Zustände, prognostizierte eigene Empfehlung ins severe_corrosive; Fix 693e184 (gekoppelter Bisektions-Solve über TA-Drop, Balanced-Band strippt Mengen, handledByViolet unterdrückt pH-Dosis) + Spec-Addendum (9b5ec00/9fecf0e, Modell-Grenzen + Store-Publish-Follow-ups: TA<80-Warnung, measure_after_outgassing). Re-Review: READY TO MERGE (Gates unabhängig verifiziert). GATES: npm test 366/366 fail 0, typecheck exit 0, validate --level publish PASS. /security-review: 0 Findings. Wartet auf §9-Entscheid Push/PR." },
-        { at: "2026-07-29", note: "ABSCHLUSS: PR #15 squash-gemerged (2d6462d, CI 26s grün, User-Entscheid). Release 0.8.0: Bump minor + Store-Changelog en/de (User-approved) = e1f4de2, release-readiness GO (7/7 Checks), homey app install auf Torstens Homey Pro (1. Versuch transienter 'Missing File'-Fehler, Retry OK), Live-Check: 0.8.0 running/not crashed. versions.md-Zeile ergänzt. OFFEN als Nachlauf: (a) Community-Forum-Post (Topic 157109) manuell um Advisor-Abschnitt ergänzen — Quelltext liegt in docs/community/quickstart-guide.{en,de}.md; (b) vor künftigem Store-Publish die 2 Spec-Addendum-Follow-ups (TA<80-Warnung, measure_after_outgassing an TA-Senkung)." }
+        { at: "2026-07-29", note: "ABSCHLUSS: PR #15 squash-gemerged (2d6462d, CI 26s grün, User-Entscheid). Release 0.8.0: Bump minor + Store-Changelog en/de (User-approved) = e1f4de2, release-readiness GO (7/7 Checks), homey app install auf Torstens Homey Pro (1. Versuch transienter 'Missing File'-Fehler, Retry OK), Live-Check: 0.8.0 running/not crashed. versions.md-Zeile ergänzt. OFFEN als Nachlauf: (a) Community-Forum-Post (Topic 157109) manuell um Advisor-Abschnitt ergänzen — Quelltext liegt in docs/community/quickstart-guide.{en,de}.md; (b) vor künftigem Store-Publish die 2 Spec-Addendum-Follow-ups (TA<80-Warnung, measure_after_outgassing an TA-Senkung)." },
+        { at: "2026-12-10", note: "Nachlauf (a) und (b) vom Nutzer als erledigt abgehakt (M10.0) — nicht mehr als offen fuehren." }
       ],
       prompt: null
     },
@@ -1062,23 +1063,25 @@ NO-ACTION: Ist eine Retro-Quelle fuer einen Schritt leer (z. B. keine Klasse mit
     {
       id: "M10.0",
       title: "Housekeeping (Framework v2)",
-      status: "todo",
+      status: "active",
       recommendedModel: { model: "Claude Sonnet 5", effort: "medium", why: "Vier der fuenf Schritte sind Mechanik (Cleanup, Plugin-Inventar, Memory-Diff, Handover); die Retro (Schritt 4) verlangt ein Urteil ueber Klassifikationswoerter und Ablation-Log, das der Mensch am Ende ohnehin triagiert. Workhorse medium, kein Flagship." },
-      startedAt: null,
+      startedAt: "2026-12-01",
       finishedAt: null,
       commit: null,
       summary: "Erstes Housekeeping unter skill-agentic-loop-framework-V2, zwischen M9.9 und dem naechsten Implementierungs-Milestone (M9.3 oder M10.4, Nutzerwahl). Fuenf Schritte nach docs/superpowers/notes/2026-09-28-housekeeping-v2.md: Branch-/Worktree-Cleanup (inkl. Dashboard-Eintraege mit v1-Praemisse: M9.4, M10.3), Plugin-Inventar + Quellen gelesen (v1-Plugin noch aktiv, V2 doppelt registriert), Memory-Konsolidierung (Diff seit 2026-09-28), Retro + Ablation-Entscheidung aus den drei realen Quellen (Freigabedateien, Ablation-Log, versions.md), Handover-Notiz. Entfallen gegenueber v1 und warum: siehe Notiz.",
       steps: [
-        { label: "Branch-/Worktree-Cleanup", done: false },
+        { label: "Branch-/Worktree-Cleanup", done: true },
         { label: "Plugin-Inventar + Quellen gelesen", done: false },
-        { label: "Memory-Konsolidierung", done: false },
+        { label: "Memory-Konsolidierung", done: true },
         { label: "Retro + Ablation-Entscheidung", done: false },
-        { label: "Handover-Notiz", done: false }
+        { label: "Handover-Notiz", done: true }
       ],
-      currentActivity: null,
-      runtime: null,
+      currentActivity: "Zuerst docs/superpowers/notes/2026-12-10-handover.md lesen. Offen: Hook-Pruefung (Schritt 2), Schritt 4 (Retro + Ablation-Entscheidung)",
+      runtime: "Sessions auf TS-VENOM-1 am 2026-12-01 und 2026-12-10 (Remote Control aus dem Claude-Projekt)",
       log: [
-        { at: "2026-09-28", note: "Eintrag in M9.9 auf den v2-Ablauf umgeschrieben (fuenf Schritte statt neun Checkpoint-Schritte; Quellen: docs/superpowers/notes/2026-09-28-housekeeping-v2.md). Bekannte Startlage: v1-Plugin agentic-loop-framework noch enabled (user 0.1.36 / project 0.1.34), V2 doppelt (user 0.1.1 / project 0.1.0), Branches worktree-v2-bootstrap, worktree-framework-v2-ablation, worktree-m9.4-hooks-plugin (lokal+origin) als Cleanup-Kandidaten." }
+        { at: "2026-09-28", note: "Eintrag in M9.9 auf den v2-Ablauf umgeschrieben (fuenf Schritte statt neun Checkpoint-Schritte; Quellen: docs/superpowers/notes/2026-09-28-housekeeping-v2.md). Bekannte Startlage: v1-Plugin agentic-loop-framework noch enabled (user 0.1.36 / project 0.1.34), V2 doppelt (user 0.1.1 / project 0.1.0), Branches worktree-v2-bootstrap, worktree-framework-v2-ablation, worktree-m9.4-hooks-plugin (lokal+origin) als Cleanup-Kandidaten." },
+        { at: "2026-12-01", note: "Schritt 1: Remote-Branches worktree-m9.4-hooks-plugin (VioletApp; PR #21 geschlossen) und claude/project-thread-zdbilh (Framework; per Squash f38838c in main) geloescht, fetch --prune; beide Clones nur main, keine Tags. Tag archive/framework-v2-ablation-2026-09-10 (70fbec1) nicht auf GitHub (GH007), nur als git-bundle ausserhalb des Repos; die uebrigen Alt-Branches liegen nur auf TS-NUC-1. Schritt 2: v1-Plugin nicht mehr installiert; V2 user-scope 0.1.2 -> 0.1.3 (Framework PR #2 gelesen und gemergt). Schritt 3: Memory konsolidiert (6 Dateien aktualisiert, 0 geloescht, Index nachgezogen)." },
+        { at: "2026-12-10", note: "Schritt 2: Nutzer hat die project-scope-Kopie deinstalliert. Der enabledPlugins-Marker in .claude/settings.json BLEIBT bewusst: er ist das, was das Plugin samt Must-never-Hooks in Cloud-Sessions und frischen Clones einschaltet (/code-review-Fund). Die lokale Doppelregistrierung kehrt dadurch zurueck und wird hingenommen. Schritt 2 bleibt offen bis zur Hook-Pruefung in einer frischen Session (je Hook ein absichtlich geblocktes Kommando). Nightly-Triage: Cloud-Routine violet-nightly-triage-cloud seit 2026-09-02 deaktiviert, bleibt aus (Nutzerentscheidung); CLAUDE.md-Zeile und Inbox-Kopf korrigiert; Wiederbelebung als neuer Milestone M10.1. M8.1-Nachlauf vom Nutzer abgehakt. Schritt 5: Handover-Notiz docs/superpowers/notes/2026-12-10-handover.md. Offen: Schritt 4, Entscheidung zu M9.4/M10.3 (obsolet markieren?)." }
       ],
       prompt: `UMGEBUNG: Repo liegt lokal unter C:/Users/TorstenSturm/source/repos/VioletApp. Claude Code in diesem Ordner starten, eigener Worktree (npm ci zuerst); alle Pfade unten sind repo-relativ. Plugin skill-agentic-loop-framework-V2 ist installiert (Quelle: C:/Users/TorstenSturm/source/repos/skill-agentic-loop-framework-V2). Memory liegt unter C:/Users/TorstenSturm/.claude/projects/C--Users-TorstenSturm-source-repos-VioletApp/memory/.
 
@@ -1106,6 +1109,52 @@ SCOPE-NEGATIV: Renderer in dashboard.html unberuehrt; abgeschlossene Milestones 
 NO-ACTION: Ist eine Retro-Quelle leer oder ohne Klasse mit drei Treffern, ist "nichts zu tun" das korrekte Ergebnis. Ein v1-Schritt aus der Tabelle "Was bewusst entfaellt" der Housekeeping-Notiz kommt nicht zurueck, nur weil ein Anlass plausibel klingt — nur wenn dieser Lauf einen konkreten Bedarf zeigt, und dann als Zeile im Ablation-Log, nicht als Schritt.
 
 /remote-control M10.0 — Housekeeping (Framework v2)`
+    },
+    {
+      id: "M10.1",
+      title: "Nightly-Triage wiederbeleben (Framework v2)",
+      status: "todo",
+      recommendedModel: { model: "Claude Sonnet 5", effort: "medium", why: "Routine-Prompt auf den v2-Stand bringen, drei bekannte Betriebsfehler beheben, einen Pilotlauf beobachten — Mechanik mit einer echten Entscheidung (darf die Routine auf main pushen?), die der Mensch trifft. Workhorse medium." },
+      startedAt: null,
+      finishedAt: null,
+      commit: null,
+      summary: "Die Cloud-Routine violet-nightly-triage-cloud (trig_01B8QrhLtN8zvdfWuF5iAmNP) ist seit 2026-09-02 deaktiviert, der lokale Task violet-nightly-triage seit 2026-08-17. Entscheidung 2026-12-10 (M10.0): beide bleiben aus, die Inbox wird bis dahin von Hand gepflegt. Dieser Milestone bringt die Triage zurueck — mit einem Prompt, der zum v2-Repo passt, statt den alten wieder einzuschalten.",
+      steps: [
+        { label: "Entscheidungen (Push-Weg, Umfang, lokaler Teil)", done: false },
+        { label: "Routine-Prompt auf v2 umschreiben", done: false },
+        { label: "Pilotlauf (manuell ausgeloest) + Ergebnis pruefen", done: false },
+        { label: "Routine aktivieren + 7 Laeufe beobachten", done: false },
+        { label: "CLAUDE.md-Zeile + Inbox-Kopf zuruecksetzen", done: false }
+      ],
+      currentActivity: null,
+      runtime: null,
+      log: [
+        { at: "2026-12-10", note: "Angelegt in M10.0 (Nutzerentscheidung: Routine bleibt vorerst aus, Wiederbelebung als eigener Milestone im 10er-Block)." }
+      ],
+      prompt: `UMGEBUNG: Repo liegt lokal unter C:/Users/TorstenSturm/source/repos/VioletApp. Claude Code in diesem Ordner starten, eigener Worktree (npm ci zuerst). Die Routine liest und schreibt man mit dem RemoteTrigger-Tool (get, update, run, list_runs, get_run_log).
+
+Lies zuerst docs/dashboard/triage-inbox.md (Kopf: pausiert seit 2026-09-02), dann den gespeicherten Prompt der Routine trig_01B8QrhLtN8zvdfWuF5iAmNP (RemoteTrigger get) und CLAUDE.md.
+
+Violet Homey Pro App — Milestone M10.1 (Nightly-Triage wiederbeleben).
+
+Beim Start den M10.1-Eintrag in docs/dashboard/dashboard.html (nur Datenblock) auf status "active" + startedAt + Log-Zeile setzen; am Ende status "done", Steps, Log, Commit.
+
+BEKANNTE PROBLEME DES ALTEN PROMPTS (aus der Inbox, Stand 2026-09-03):
+1. Er verweist auf v1 (CLAUDE.md Paragraf 9, Spec M4.8) — beides gibt es so nicht mehr; heute gilt das v2-CLAUDE.md.
+2. Er pusht direkt auf main. CLAUDE.md (Must never) verbietet git push ohne menschliches Ja, und das Repo ist inzwischen oeffentlich. ENTSCHEIDUNG DES NUTZERS EINHOLEN: (a) Push auf main fuer genau diese eine Datei — geht nur mit einer vom Nutzer freigegebenen Aenderung der Must-never-Zeile in CLAUDE.md, sonst nicht waehlbar, (b) Push auf einen festen Branch triage/nightly ohne Merge, oder (c) gar kein Push, nur Lauf-Zusammenfassung in der Routine-Historie.
+3. npx homey app validate scheitert in der Cloud strukturell (package-guard blockt npx-Installs ohne Registry-Zugriff) — Schritt streichen (Nutzerentscheidung vom 2026-08-25, nie umgesetzt).
+4. Checkout startete in 4 von 6 Laeufen auf detached HEAD — als festen ersten Schritt git fetch origin main && git checkout -B main origin/main.
+5. Modell-ID und Connector-Liste der Routine pruefen (keine MCP-Connectoren noetig).
+Ausserdem entscheidet der Nutzer, ob der lokale Teil (Live-Smoke gegen den Pool-Controller, homey app validate) zurueckkommt oder ganz entfaellt.
+
+ABLAUF: Entscheidungen einholen → Prompt per RemoteTrigger update ersetzen (enabled bleibt false) → einmal per RemoteTrigger run ausloesen, Lauf mit list_runs/get_run_log pruefen → erst dann enabled true → sieben Laeufe beobachten (Inbox-Eintrag) → CLAUDE.md-Zeile "paused since 2026-09-02" und den Pausiert-Absatz im Inbox-Kopf zuruecknehmen.
+
+/goal Der neue Routine-Prompt ist gespeichert und per get im Transcript gezeigt; ein manueller Pilotlauf ist ohne Fehler durchgelaufen (get_run_log im Transcript); die Routine ist enabled; CLAUDE.md und Inbox-Kopf beschreiben den neuen Stand; der Datenblock parst (node -e mit vm).
+
+SCOPE-NEGATIV: kein App-Code, kein Version-Bump; die Routine schreibt nur docs/dashboard/triage-inbox.md; keine neuen Hooks oder Skills. Repro-Bot ist M10.5, nicht hier.
+NO-ACTION: Scheitert der Pilotlauf an der Umgebung (Netz, Auth), Befund in die Inbox und die Routine aus lassen — nicht aktivieren, um es "mal zu probieren".
+
+/remote-control M10.1 — Nightly-Triage wiederbeleben`
     },
     {
       id: "M10.3",

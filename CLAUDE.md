@@ -16,7 +16,7 @@ Layout: pure logic in lib/ (unit-tested, total functions: bad input ⇒ null, ne
 - Substantive change → `/ship <task>`. The human triages confirmed findings and decides push and merge.
 - After brainstorming, commit the approved design doc and hand the human `/ship <design-doc path>` to type; skip superpowers:writing-plans and its executors (subagent-driven-development, executing-plans).
 - New attack surface (write path, network listener, credentials) → a short threat note in docs/superpowers/security/ before implementing.
-- The nightly cloud routine writes docs/dashboard/triage-inbox.md on main; a new milestone session reads it first.
+- A new milestone session reads docs/dashboard/triage-inbox.md first. The nightly routine that fed it is paused since 2026-09-02 (revival: dashboard M10.1); until then the inbox only changes by hand.
 - Fix the process, not the instance: a repeated mistake becomes a test, a line in the adversary's search space, or one line here — in that order. A new hook only for a must-never.
 
 ## Must never (the first two are hook-enforced by the plugin — never weaken a hook to get past it)
