@@ -10,7 +10,9 @@ Seit 2026-08-24 (Checkpoint M9.0, Vorschlag A5) gibt es **zwei** Routinen: den C
 Einträge tragen `[Cloud]`) und den lokalen Task `violet-nightly-triage` (Live-Smoke,
 `homey app validate`, alles was den Pool-Controller braucht).
 
-**Stand:** 2026-09-03 (Live-Test-Fund 0.9.0 behoben in 0.9.1, nach Cloud-Triage-Lauf 2026-09-02)
+**Hinweis 2026-12-10:** Die Cloud-Routine ist seit 2026-09-02 aus, und der lokale Task laeuft nicht mehr nachts; die Beschreibung oben ist der Stand von August/September. Einträge mit `[Cloud]` und die Beobachtungen zu Routine-Läufen (Detached-HEAD, `package-guard`/`validate` im Routine-Prompt) sind historisch und werden erst mit M10.7 neu bewertet. Bis dahin pflegt der Mensch die Datei von Hand.
+
+**Stand:** 2026-12-10 (M10.0-Housekeeping; die Cloud-Routine ist seit 2026-09-02 aus, Wiederbelebung als M10.7 geplant; die drei Eintraege „Neu (2026-09-21)“ warten auf Entscheidung)
 
 ## Offen
 
