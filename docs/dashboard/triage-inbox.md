@@ -31,13 +31,16 @@ Einträge tragen `[Cloud]`) und den lokalen Task `violet-nightly-triage` (Live-S
 
 - 2026-09-21 · News-Review (W35–W37, v2.1.269) · **CLAUDE.md §11 Modellpalette:** W36 bringt Claude Fable 5.1 (Alias `fable` wählt es; `claude-fable-5-1`). Die Palettenzeile nennt noch „Claude Fable 5" — bei nächster Gelegenheit prüfen und ggf. die eine Zeile anpassen (§11: nur diese Zeile editieren).
 - 2026-09-21 · News-Review (W36) · **Auto-Mode-Klassifikator fragt jetzt vor dem ersten Lesen außerhalb der Arbeitsverzeichnisse** (und blockt Metadata-Endpoint/Geschwister-Container). Unbeaufsichtigte Routinen, die Nachbar-Repos lesen (z. B. der News-Review-Lauf), könnten daran hängen — bei ausbleibenden Läufen zuerst dort suchen. Geprüft: kein `bypassPermissions`-`defaultMode` in `.claude/settings*.json` (W36 macht ihn dort wirkungslos) — keine Aktion.
-- 2026-09-21 · News-Review (W36) · **`/skill-doctor`** (v2.1.252+) einmal interaktiv laufen lassen: zeigt Kontextkosten und Nutzung je Skill — bei der langen Skill-Liste dieses Setups Kandidat für Abschalten ungenutzter Skills. W37 `claude plugin eval` betrifft nur das Framework-Repo (siehe dortiges Ledger).
 
 ## Neu (2026-09-02)
 
 - 2026-09-02 · Lauf [Cloud] · npm ci sauber (5 packages) · npm test 461 Tests / pass 459 / fail 0 / skipped 2 / todo 0 (5,996 s) · Versions-Sync app.json == .homeycompose/app.json OK (0.8.0) · letzter CI-Lauf 33484004286 (#163, main, schedule, completed/success, 2026-09-01T07:49:34Z), head_sha 6415c42 == aktueller HEAD nach Sync · `gh`-CLI weiterhin nicht installiert, GitHub-MCP-Tools als Ersatz genutzt (erwartet, kein Handlungsbedarf).
 - 2026-09-02 · Befund [Cloud] · `npx homey app validate --level publish` weiterhin durch `package-guard`-Hook blockiert (fail closed, npm-Registry aus der Cloud-VM nicht erreichbar) — unverändert, keine neue Information; Entscheidung zur Entfernung aus der Routine läuft unter „Offen" (2026-08-25-Eintrag) weiter, wartet auf manuellen Edit des Routine-Prompts.
 - 2026-09-02 · Befund [Cloud] · **Detached-HEAD wieder aufgetreten**, direkt nach dem einzigen sauberen Lauf (09-01) — Checkout stand zu Laufbeginn erneut auf `HEAD detached from refs/heads/main` (bei 6415c42, dem bereits gepushten Vortags-Commit); die lokale `main`-Ref war diesmal die veraltete Seite (b66c425), nicht der detached HEAD. Nach `git fetch origin main && git checkout -B main origin/main` deckungsgleich, kein Content-Schaden. 4 von 6 protokollierten Läufen zeigen das Symptom — Details im aktualisierten Eintrag „Offen" (2026-07-14).
+
+## Erledigt (2026-12-10)
+
+- 2026-09-21 · News-Review (W36) · **`/skill-doctor`** → **erledigt 2026-12-10** (M10.0): einmal interaktiv gelaufen, zehn Skills kosten zusammen etwa 350 Token pro Sitzung, nichts abzuschalten (Nutzer hat die Ausgabe gesehen).
 
 ## Erledigt (2026-09-03)
 
