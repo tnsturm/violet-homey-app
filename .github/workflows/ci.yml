@@ -73,21 +73,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # Nur fuer das Skript; keine Credentials im Checkout ablegen.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Entscheidung list -> create/comment in scripts/ci/report-nightly-red.js, getestet in
+      # test/ReportNightlyRed.test.js (/ship-Review 2026-12-14, Befunde 2+3): ein
+      # fehlgeschlagenes `gh issue list` macht den Job rot und legt nie ein Duplikat an.
       - name: Issue "CI nightly red" anlegen oder kommentieren
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        # Explizit bash = `bash --noprofile --norc -eo pipefail`; die Liste ohne Pipe als
-        # eigene Zuweisung, damit ein fehlgeschlagenes `gh issue list` den Schritt rot macht
-        # statt als "kein offenes Issue" ein Duplikat anzulegen (/ship-Review, Befund 2).
-        shell: bash
-        run: |
-          title="CI nightly red"
-          num=$(gh issue list --state open --limit 200 --json number,title \
-            --jq "[.[] | select(.title == \"$title\") | .number][0] // empty")
-          if [ -n "$num" ]; then
-            gh issue comment "$num" --body "Nightly-Cron-Lauf erneut nicht gruen: $RUN_URL"
-          else
-            gh issue create --title "$title" --body "Nightly-Cron-Lauf nicht gruen (failure oder cancelled): $RUN_URL"
-          fi
+        run: node scripts/ci/report-nightly-red.js

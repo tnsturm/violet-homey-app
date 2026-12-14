@@ -80,12 +80,8 @@ test('ci.yml: the ci job does not report itself (a cancelled job skips its own s
   assert.ok(!/failure\(\)/.test(ci), 'no failure() step condition inside the ci job');
 });
 
-test('ci.yml: the report job opens or comments on the issue "CI nightly red" with the run URL', () => {
+test('ci.yml: the report job passes the run URL to the report script', () => {
   const step = reportJob();
-  assert.ok(step.includes(`"${ISSUE_TITLE}"`), `issue title "${ISSUE_TITLE}" missing`);
-  assert.match(step, /gh issue list\b/);
-  assert.match(step, /gh issue create\b/);
-  assert.match(step, /gh issue comment\b/);
   assert.ok(step.includes('${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'),
     'run URL (server_url/repository/actions/runs/run_id) missing');
 });
@@ -108,8 +104,18 @@ test('ci.yml: a failed `gh issue list` fails the report step instead of creating
   // /ship review 2026-12-14, finding 2: `num=$(gh issue list ... | head -n 1)` under the default
   // `bash -e` (no pipefail) took the exit code of `head`, so a failed list looked like "no open
   // issue" and created a duplicate. The list must not be piped, and the step runs with pipefail.
+  // Since finding 3 the behaviour itself is tested in test/ReportNightlyRed.test.js
+  // ("a failed `gh issue list` -> not ok and no create/comment"); this pin stays as a guard.
   const job = jobLines('report');
   assert.ok(!job.some((l) => /\|\s*head\b/.test(l)), 'no `| head` after gh issue list');
-  assert.ok(job.some((l) => l.trim() === 'shell: bash'),
-    'report step needs explicit `shell: bash` (bash --noprofile --norc -eo pipefail)');
+});
+
+test('ci.yml: the report job runs the tested script scripts/ci/report-nightly-red.js', () => {
+  // /ship review 2026-12-14, finding 3: the decision logic lives in a script with behaviour
+  // tests (test/ReportNightlyRed.test.js), not as untested inline shell.
+  const job = jobLines('report');
+  assert.ok(job.some((l) => l.trim() === '- uses: actions/checkout@v7'), 'report job checks out the repo');
+  assert.ok(job.some((l) => l.trim() === 'run: node scripts/ci/report-nightly-red.js'),
+    'report job runs `node scripts/ci/report-nightly-red.js`');
+  assert.ok(!job.some((l) => !/^\s*#/.test(l) && /\bgh issue\b/.test(l)), 'no inline gh issue calls left in the job');
 });
