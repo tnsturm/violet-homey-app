@@ -78,10 +78,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        # Explizit bash = `bash --noprofile --norc -eo pipefail`; die Liste ohne Pipe als
+        # eigene Zuweisung, damit ein fehlgeschlagenes `gh issue list` den Schritt rot macht
+        # statt als "kein offenes Issue" ein Duplikat anzulegen (/ship-Review, Befund 2).
+        shell: bash
         run: |
           title="CI nightly red"
           num=$(gh issue list --state open --limit 200 --json number,title \
-            --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+            --jq "[.[] | select(.title == \"$title\") | .number][0] // empty")
           if [ -n "$num" ]; then
             gh issue comment "$num" --body "Nightly-Cron-Lauf erneut nicht gruen: $RUN_URL"
           else

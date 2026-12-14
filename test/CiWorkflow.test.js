@@ -103,3 +103,13 @@ test('ci.yml: no secret other than GITHUB_TOKEN is referenced anywhere', () => {
   assert.ok(!/secrets\[/.test(text), 'no indexed secrets access');
   assert.ok(!/toJSON\(\s*secrets\s*\)/.test(text), 'no secrets dump');
 });
+
+test('ci.yml: a failed `gh issue list` fails the report step instead of creating a duplicate', () => {
+  // /ship review 2026-12-14, finding 2: `num=$(gh issue list ... | head -n 1)` under the default
+  // `bash -e` (no pipefail) took the exit code of `head`, so a failed list looked like "no open
+  // issue" and created a duplicate. The list must not be piped, and the step runs with pipefail.
+  const job = jobLines('report');
+  assert.ok(!job.some((l) => /\|\s*head\b/.test(l)), 'no `| head` after gh issue list');
+  assert.ok(job.some((l) => l.trim() === 'shell: bash'),
+    'report step needs explicit `shell: bash` (bash --noprofile --norc -eo pipefail)');
+});
