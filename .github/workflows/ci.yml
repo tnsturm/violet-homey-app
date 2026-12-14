@@ -16,8 +16,8 @@ on:
   workflow_dispatch:
 
 # M10.7 (spec docs/superpowers/specs/2026-12-14-m10.7-nightly-triage-v2-design.md §6):
-# minimal fuer den GITHUB_TOKEN — lesen fuer den Checkout, issues: write nur fuer den
-# letzten Schritt (Issue bei rotem Cron-Lauf). Kein anderes Secret in diesem Workflow.
+# minimal fuer den GITHUB_TOKEN — lesen fuer den Checkout, issues: write fuer den Job
+# report (Issue bei nicht-gruenem Cron-Lauf). Kein anderes Secret in diesem Workflow.
 permissions:
   contents: read
   issues: write
@@ -58,12 +58,22 @@ jobs:
           console.log('manifest versions in sync: ' + a);"
       - name: Validate (publish level)
         run: npx --yes homey app validate --level publish
-      # Muss der letzte Schritt bleiben (test/CiWorkflow.test.js). Nur ein roter
-      # nightly Cron-Lauf meldet sich: Issue "CI nightly red" anlegen oder, wenn es
-      # schon offen ist, dort kommentieren — Heartbeat ohne den PC (Threat-Notiz T6).
-      # Werte nur ueber env, nie per ${{ }} direkt ins Skript (keine Injection).
-      - name: Issue bei rotem Nightly-Lauf
-        if: failure() && github.event_name == 'schedule'
+
+  # M10.7 (Spec §6, Nachtrag /ship-Review 2026-12-14): eigener Job statt letztem Schritt.
+  # Ein Lauf, der an timeout-minutes stirbt, endet `cancelled`, nicht `failure` — ein
+  # `if: failure()`-Schritt im ci-Job wird dann uebersprungen (beide nicht-gruenen Cron-
+  # Laeufe bisher waren cancelled). always() + needs.ci.result != 'success' deckt failure
+  # UND cancelled ab. Nur ein nicht-gruener nightly Cron-Lauf meldet sich: Issue
+  # "CI nightly red" anlegen oder, wenn es schon offen ist, dort kommentieren — Heartbeat
+  # ohne den PC (Threat-Notiz T6). Werte nur ueber env, nie per ${{ }} direkt ins Skript.
+  report:
+    name: Issue bei nicht-gruenem Nightly-Lauf
+    needs: ci
+    if: always() && github.event_name == 'schedule' && needs.ci.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Issue "CI nightly red" anlegen oder kommentieren
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -73,7 +83,7 @@ jobs:
           num=$(gh issue list --state open --limit 200 --json number,title \
             --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
           if [ -n "$num" ]; then
-            gh issue comment "$num" --body "Nightly-Cron-Lauf erneut rot: $RUN_URL"
+            gh issue comment "$num" --body "Nightly-Cron-Lauf erneut nicht gruen: $RUN_URL"
           else
-            gh issue create --title "$title" --body "Nightly-Cron-Lauf rot: $RUN_URL"
+            gh issue create --title "$title" --body "Nightly-Cron-Lauf nicht gruen (failure oder cancelled): $RUN_URL"
           fi
