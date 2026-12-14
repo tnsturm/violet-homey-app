@@ -80,19 +80,111 @@ function jobPermissions(name) {
   return body;
 }
 
+/**
+ * Every occurrence of the word `secrets` (case-insensitive, like GitHub expressions) that is
+ * not exactly `secrets.GITHUB_TOKEN` followed by a non-identifier character.
+ * @param {string} t workflow text
+ * @returns {string[]} offending snippets (empty = clean)
+ */
+function secretViolations(t) {
+  /** @type {string[]} */
+  const bad = [];
+  const re = /secrets/gi;
+  let m;
+  while ((m = re.exec(t)) !== null) {
+    const at = m.index;
+    const ok = t.startsWith('secrets.GITHUB_TOKEN', at) && !/[A-Za-z0-9_]/.test(t.charAt(at + 20) || ' ');
+    if (!ok) bad.push(t.slice(Math.max(0, at - 10), at + 30));
+  }
+  return bad;
+}
+
+/**
+ * Every `permissions:` key in the workflow (any indentation, key case-insensitive, inline value
+ * or block), with its owner: indentation 0 = workflow, 4 = the enclosing job, anything else is
+ * reported with its line number so it fails the exact comparison.
+ * @param {string} t workflow text
+ * @returns {{ owner: string, scopes: string[] }[]}
+ */
+function permissionsBlocks(t) {
+  const ls = t.split(/\r?\n/);
+  /** @type {{ owner: string, scopes: string[] }[]} */
+  const out = [];
+  let job = '';
+  ls.forEach((l, i) => {
+    const jm = /^ {2}([A-Za-z0-9_-]+):\s*$/.exec(l);
+    if (jm) job = jm[1];
+    const pm = /^( *)permissions\s*:\s*(.*)$/i.exec(l);
+    if (!pm) return;
+    const indent = pm[1].length;
+    const owner = indent === 0 ? 'workflow' : indent === 4 ? `job ${job}` : `line ${i + 1} (indent ${indent})`;
+    const inline = pm[2].replace(/\s+#.*$/, '').trim();
+    /** @type {string[]} */
+    const scopes = inline === '' ? [] : [`<inline> ${inline}`];
+    for (let k = i + 1; k < ls.length; k++) {
+      const c = ls[k];
+      if (c.trim() === '' || /^\s*#/.test(c)) continue;
+      if ((/^( *)/.exec(c) || ['', ''])[1].length <= indent) break;
+      scopes.push(c.trim());
+    }
+    out.push({ owner, scopes: inline === '' ? [...scopes].sort() : scopes });
+  });
+  return out;
+}
+
 // /ship review 2026-12-14, finding 4: one token per job, so `issues: write` at workflow level
 // reached every step on every event (npm ci/audit, npx homey). Only the report job gets it.
-test('ci.yml: workflow-level permissions are exactly contents: read', () => {
-  const perms = topLevelPermissions();
-  assert.ok(perms, 'top-level `permissions:` block missing');
-  assert.deepStrictEqual(perms, ['contents: read']);
+// Finding 5: every `permissions:` key in the file (any indentation, inline or block) is
+// enumerated, so a job-level `permissions: write-all` cannot slip past a top-level-only check.
+const EXPECTED_PERMISSIONS = [
+  { owner: 'workflow', scopes: ['contents: read'] },
+  { owner: 'job report', scopes: ['contents: read', 'issues: write'] },
+];
+
+test('ci.yml: permissions are exactly workflow contents: read + report job contents: read/issues: write', () => {
+  assert.deepStrictEqual(permissionsBlocks(text), EXPECTED_PERMISSIONS);
 });
 
-test('ci.yml: only the report job holds issues: write (plus contents: read for its checkout)', () => {
-  const perms = jobPermissions('report');
-  assert.ok(perms, 'report job needs its own `permissions:` block');
-  assert.deepStrictEqual([...perms].sort(), ['contents: read', 'issues: write']);
-  assert.strictEqual(jobPermissions('ci'), null, 'ci job must not widen the workflow permissions');
+test('ci.yml: the ci job has no permissions key and no write scope', () => {
+  assert.deepStrictEqual(permissionsBlocks(text).filter((b) => b.owner === 'job ci'), []);
+  const ci = jobLines('ci').filter((l) => !/^\s*#/.test(l));
+  assert.ok(!ci.some((l) => /permissions/i.test(l)), 'no permissions key in the ci job');
+  assert.ok(!ci.some((l) => /:\s*write\b|write-all/i.test(l)), 'no write scope in the ci job');
+});
+
+// The guards must catch what GitHub accepts: expressions are case-insensitive, and
+// toJson(secrets) / join(secrets.*) / secrets['X'] dump or index the whole context.
+test('guards: secret mutants of ci.yml are caught', () => {
+  const step = '      - run: npm test\n';
+  assert.ok(text.replace(/\r\n/g, '\n').includes(step), 'anchor step missing');
+  const mutants = [
+    '${{ toJson(secrets) }}', '${{ TOJSON(SECRETS) }}', '${{ join(secrets.*, \',\') }}',
+    '${{ SECRETS.NPM_TOKEN }}', '${{ Secrets.GITHUB_TOKEN_X }}', "${{ secrets['NPM'] }}",
+    '${{ secrets.github_token }}', '${{ secrets . NPM }}',
+  ];
+  for (const m of mutants) {
+    const t = text.replace(/\r\n/g, '\n').replace(step, `${step}        env:\n          X: ${m}\n`);
+    assert.notDeepStrictEqual(secretViolations(t), [], `not caught: ${m}`);
+  }
+});
+
+test('guards: permission mutants of ci.yml are caught', () => {
+  const t0 = text.replace(/\r\n/g, '\n');
+  const anchor = '    timeout-minutes: 10\n';
+  assert.ok(t0.includes(anchor), 'anchor in ci job missing');
+  const mutants = [
+    t0.replace(anchor, `${anchor}    permissions: write-all\n`),
+    t0.replace(anchor, `${anchor}    permissions:\n      contents: write\n`),
+    t0.replace(anchor, `${anchor}    Permissions: write-all\n`),
+    t0.replace('permissions:\n  contents: read\n', 'permissions: write-all\n'),
+    t0.replace('permissions:\n  contents: read\n', 'permissions:\n  contents: read\n  issues: write\n'),
+    t0.replace('      issues: write\n', '      issues: write\n      pull-requests: write\n'),
+    t0.replace('          persist-credentials: false\n', '          persist-credentials: false\n        permissions: write-all\n'),
+  ];
+  mutants.forEach((t, i) => {
+    assert.notStrictEqual(t, t0, `mutant ${i} did not apply`);
+    assert.notDeepStrictEqual(permissionsBlocks(t), EXPECTED_PERMISSIONS, `mutant ${i} not caught`);
+  });
 });
 
 test('ci.yml: the report job runs after ci on every non-green scheduled run (failure AND cancelled)', () => {
@@ -120,12 +212,8 @@ test('ci.yml: the report job authenticates with GITHUB_TOKEN via GH_TOKEN', () =
     'GH_TOKEN must be set from secrets.GITHUB_TOKEN');
 });
 
-test('ci.yml: no secret other than GITHUB_TOKEN is referenced anywhere', () => {
-  const refs = text.match(/secrets\.[A-Za-z0-9_]+/g) || [];
-  const others = refs.filter((r) => r !== 'secrets.GITHUB_TOKEN');
-  assert.deepStrictEqual(others, []);
-  assert.ok(!/secrets\[/.test(text), 'no indexed secrets access');
-  assert.ok(!/toJSON\(\s*secrets\s*\)/.test(text), 'no secrets dump');
+test('ci.yml: every `secrets` reference (any case) is exactly secrets.GITHUB_TOKEN', () => {
+  assert.deepStrictEqual(secretViolations(text), []);
 });
 
 test('ci.yml: a failed `gh issue list` fails the report step instead of creating a duplicate', () => {
