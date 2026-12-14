@@ -34,3 +34,4 @@ Layout: pure logic in lib/ (unit-tested, total functions: bad input ⇒ null, ne
 - Windows host, CRLF checkout, PowerShell primary. Multi-line file content goes through the Write tool; commit messages through `git commit -F <file>`; `$`-anchored greps count silently zero on CRLF.
 - Tests run under Node, the runtime that ships to the Homey Pro — never Bun. A fresh worktree needs `npm ci` first.
 - Tiers: implement = Opus · adversary and disprover = Fable · mechanics = Sonnet. Never save on the checker.
+- TokenEconomizer plugin (source read 2026-12-14; settings in ~/.tokeneconomizer, not in the repo): toolprune=propose — a deny list takes effect only via `/tokeneconomizer:toolprune apply`; protected: `Workflow` (/ship), `ReportFindings`, `mcp__homey-bridge__*`; microskills=envfacts — a learned fact moves here or into a test.
