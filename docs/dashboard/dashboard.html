@@ -1289,15 +1289,15 @@ NO-ACTION: Findet die Routine kein reproduzierbares Finding, ist ein leerer Lauf
     ,{
       id: "M10.7",
       title: "Nightly-Triage-Routine wiederbeleben (v2)",
-      status: "todo",
+      status: "active",
       recommendedModel: { model: "Claude Opus 5.5", effort: "medium", why: "Entwurfsarbeit mit Tradeoffs (Prompt, Schreibweg, Netzzugang, Must-never-Abgrenzung); die Umsetzung danach ist Mechanik." },
-      startedAt: null,
+      startedAt: "2026-12-14",
       finishedAt: null,
       commit: null,
       summary: "Aus M10.0 (Schritt 4d): Die Cloud-Routine violet-nightly-triage-cloud (trig_01B8QrhLtN8zvdfWuF5iAmNP) ist seit 2026-09-02 aus; ihr Prompt ist v1 (claude-sonnet-5, package-guard, CLAUDE.md-Paragraf 9, homey app validate). Neu aufsetzen unter skill-agentic-loop-framework-V2 mit Sonnet 5.5. Offene Entwurfsfragen: Schreibt die Routine weiter direkt auf main (steht im Widerspruch zu Must-never 'git push ohne ausdrueckliches Ja') oder legt sie taeglich einen PR/Branch an? Was liefert sie wirklich (Testlauf, CI-Status, Versions-Sync, News-Review) und was davon braucht niemand? Ist gh in der Cloud-Umgebung verfuegbar? Nach Abschluss: CLAUDE.md-Zeile zur Routine und das Inbox-Intro wieder auf den Ist-Stand bringen.",
       steps: [
-        { label: "Ist-Prompt lesen, gegen v2 und Must-never abgleichen", done: false },
-        { label: "Zielbild freigeben lassen (Liefergegenstand, Schreibweg, Taktung)", done: false },
+        { label: "Ist-Prompt lesen, gegen v2 und Must-never abgleichen", done: true },
+        { label: "Zielbild freigeben lassen (Liefergegenstand, Schreibweg, Taktung)", done: true },
         { label: "Neuen Prompt entwerfen (Sonnet 5.5, ohne homey app validate)", done: false },
         { label: "Routine aktualisieren + Probelauf (nach Nutzer-Ja)", done: false },
         { label: "CLAUDE.md-Zeile + Triage-Inbox-Intro anpassen", done: false }
@@ -1305,7 +1305,10 @@ NO-ACTION: Findet die Routine kein reproduzierbares Finding, ist ein leerer Lauf
       currentActivity: null,
       runtime: null,
       log: [
-        { at: "2026-12-10", note: "Angelegt aus M10.0 Schritt 4d: Nutzer entschied 'stilllegen' (CLAUDE.md-Zeile auf Ist-Stand) und Wiederbelebung als eigener Milestone im 10er-Block." }
+        { at: "2026-12-10", note: "Angelegt aus M10.0 Schritt 4d: Nutzer entschied 'stilllegen' (CLAUDE.md-Zeile auf Ist-Stand) und Wiederbelebung als eigener Milestone im 10er-Block." },
+        { at: "2026-12-14", note: "gestartet (lokale Session, Opus 5.5). Ist-Prompt per RemoteTrigger gelesen: Schritte 1-5 (npm ci/test, Versions-Sync, validate) doppeln die naechtliche GitHub-CI (ci.yml, Cron 02:17 UTC, inkl. validate); Push auf main widerspricht Must-never. Nutzerentscheidungen: lokal auf dem PC statt Cloud, GitHub fuer alles PC-unabhaengige, Schreibweg eigener Branch triage/nightly + ein rollierender PR. Design-Doc docs/superpowers/specs/2026-12-14-m10.7-nightly-triage-v2-design.md und Threat-Notiz docs/superpowers/security/2026-12-14-m10.7-nightly-write-path-threat-note.md warten auf Freigabe." },
+        { at: "2026-12-14", note: "Nutzerantworten Q1-Q4 eingearbeitet (Design V2): 07:30 taeglich; Cloud-Routine wird nach Freigabe geloescht; bestehendes gh-Login; Task aus TokenEconomizer heraushalten — geloest ueber einen Arbeitsordner violet-triage ausserhalb des Repos (TE legt Nicht-Git-Ordner getrennt ab), Rechte stehen deshalb in dessen eigener .claude/settings.json statt im Repo. Offen: Q5 (Rueckfrage-Verhalten unbeaufsichtigter Tasks) im ersten Handlauf pruefen." },
+        { at: "2026-12-14", note: "Design V2 und Threat-Notiz vom Nutzer freigegeben und committet. Naechster Schritt: /ship fuer ci.yml (Issue bei rotem Cron-Lauf), danach Abschnitt 7 (Task-Ordner, Worktree VioletApp-nightly, lokaler Task, Handlauf, Cloud-Routine loeschen)." }
       ],
       prompt: `Violet Homey Pro App — Milestone M10.7 (Nightly-Triage-Routine wiederbeleben, v2).
 
