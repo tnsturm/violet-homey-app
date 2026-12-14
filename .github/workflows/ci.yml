@@ -15,12 +15,13 @@ on:
     - cron: "17 2 * * *"
   workflow_dispatch:
 
-# M10.7 (spec docs/superpowers/specs/2026-12-14-m10.7-nightly-triage-v2-design.md §6):
-# minimal fuer den GITHUB_TOKEN — lesen fuer den Checkout, issues: write fuer den Job
-# report (Issue bei nicht-gruenem Cron-Lauf). Kein anderes Secret in diesem Workflow.
+# M10.7 (spec docs/superpowers/specs/2026-12-14-m10.7-nightly-triage-v2-design.md §6,
+# Threat-Notiz T7): workflowweit nur lesen. Der GITHUB_TOKEN gilt pro Job fuer alle
+# Schritte, deshalb bekommt allein der Job report `issues: write` (/ship-Review 2026-12-14,
+# Befund 4) — der ci-Job (npm ci/audit, npx homey) haelt nie einen Schreib-Token.
+# Kein anderes Secret in diesem Workflow.
 permissions:
   contents: read
-  issues: write
 
 jobs:
   ci:
@@ -72,6 +73,10 @@ jobs:
     if: always() && github.event_name == 'schedule' && needs.ci.result != 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Einziger Job mit Schreibrecht: Issues anlegen/kommentieren; contents: read fuer den Checkout.
+    permissions:
+      contents: read
+      issues: write
     steps:
       # Nur fuer das Skript; keine Credentials im Checkout ablegen.
       - uses: actions/checkout@v7

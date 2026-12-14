@@ -61,10 +61,38 @@ function reportJob() {
   return jobLines('report').join('\n');
 }
 
-test('ci.yml: workflow permissions are exactly contents: read + issues: write', () => {
+/**
+ * Lines of the job-level `permissions:` block of job `name` (block style, trimmed), or null.
+ * @param {string} name
+ * @returns {string[] | null}
+ */
+function jobPermissions(name) {
+  const job = jobLines(name);
+  const start = job.findIndex((l) => l === '    permissions:');
+  if (start === -1) return null;
+  const body = [];
+  for (let i = start + 1; i < job.length; i++) {
+    const l = job[i];
+    if (l.trim() === '' || /^\s*#/.test(l)) continue;
+    if (!/^ {6}\S/.test(l)) break;
+    body.push(l.trim());
+  }
+  return body;
+}
+
+// /ship review 2026-12-14, finding 4: one token per job, so `issues: write` at workflow level
+// reached every step on every event (npm ci/audit, npx homey). Only the report job gets it.
+test('ci.yml: workflow-level permissions are exactly contents: read', () => {
   const perms = topLevelPermissions();
   assert.ok(perms, 'top-level `permissions:` block missing');
+  assert.deepStrictEqual(perms, ['contents: read']);
+});
+
+test('ci.yml: only the report job holds issues: write (plus contents: read for its checkout)', () => {
+  const perms = jobPermissions('report');
+  assert.ok(perms, 'report job needs its own `permissions:` block');
   assert.deepStrictEqual([...perms].sort(), ['contents: read', 'issues: write']);
+  assert.strictEqual(jobPermissions('ci'), null, 'ci job must not widen the workflow permissions');
 });
 
 test('ci.yml: the report job runs after ci on every non-green scheduled run (failure AND cancelled)', () => {

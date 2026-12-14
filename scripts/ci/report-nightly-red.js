@@ -2,7 +2,7 @@
 'use strict';
 
 // Report a non-green nightly CI run (M10.7 — spec
-// docs/superpowers/specs/2026-12-14-m10.7-nightly-triage-v2-design.md §6, threat note T6):
+// docs/superpowers/specs/2026-12-14-m10.7-nightly-triage-v2-design.md §6, threat note T6/T7):
 // open the issue "CI nightly red", or comment on it if it is already open. Called by the
 // `report` job in .github/workflows/ci.yml with GH_TOKEN (the job's GITHUB_TOKEN), GH_REPO
 // and RUN_URL in env. A failed `gh issue list` fails the job and never creates a duplicate
