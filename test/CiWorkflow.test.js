@@ -38,9 +38,37 @@ function jobLines(name) {
   return body;
 }
 
-/** @returns {string} text of the `report` job */
-function reportJob() {
-  return jobLines('report').join('\n');
+/**
+ * Non-blank lines of a workflow text without full-line comments, right-trimmed. Splits on lone
+ * CR too: YAML treats it as a line break, so it could end a comment early.
+ * @param {string} t
+ * @returns {string[]}
+ */
+function codeLines(t) {
+  return t.split(/\r\n|\r|\n/).map((l) => l.trimEnd()).filter((l) => l !== '' && !/^\s*#/.test(l));
+}
+
+/**
+ * Code lines from `  report:` to the end of the file (report is the last job on purpose: nothing
+ * can hide behind it).
+ * @param {string} t workflow text
+ * @returns {string[]}
+ */
+function reportJob(t) {
+  const code = codeLines(t);
+  const at = code.indexOf('  report:');
+  return at === -1 ? [] : code.slice(at);
+}
+
+/**
+ * ci.yml (LF) with one replacement; fails if the anchor is gone, so a mutant never tests nothing.
+ * @param {string} from @param {string} to
+ * @returns {string}
+ */
+function mutate(from, to) {
+  const t = text.replace(/\r\n/g, '\n');
+  assert.ok(t.includes(from), `mutant anchor missing: ${from}`);
+  return t.replace(from, () => to);
 }
 
 /**
@@ -163,16 +191,29 @@ test('ci.yml: the ci job does not report itself (a cancelled job skips its own s
   assert.ok(!/failure\(\)/.test(ci), 'no failure() step condition inside the ci job');
 });
 
-test('ci.yml: the report job passes the run URL to the report script', () => {
-  const step = reportJob();
-  assert.ok(step.includes('${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'),
-    'run URL (server_url/repository/actions/runs/run_id) missing');
+// The env keys are the interface to scripts/ci/report-nightly-red.js (RUN_URL) and gh (GH_*).
+const REPORT_ENV = [
+  '        env:',
+  '          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}',
+  '          GH_REPO: ${{ github.repository }}',
+  '          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}',
+];
+
+/** @param {string} t workflow text @returns {string[]} the `env:` line of the report job and the lines after it */
+function reportEnv(t) {
+  const job = reportJob(t);
+  const at = job.indexOf('        env:');
+  return at === -1 ? [] : job.slice(at, at + REPORT_ENV.length);
+}
+
+test('ci.yml: the report step gets exactly GH_TOKEN, GH_REPO and RUN_URL', () => {
+  assert.deepStrictEqual(reportEnv(text), REPORT_ENV);
 });
 
-test('ci.yml: the report job authenticates with GITHUB_TOKEN via GH_TOKEN', () => {
-  const step = reportJob();
-  assert.ok(step.split('\n').some((l) => l.trim() === 'GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}'),
-    'GH_TOKEN must be set from secrets.GITHUB_TOKEN');
+test('guards: a renamed env key of the report step is caught', () => {
+  for (const key of ['GH_TOKEN', 'GH_REPO', 'RUN_URL']) {
+    assert.notDeepStrictEqual(reportEnv(mutate(`${key}: `, `${key}X: `)), REPORT_ENV, key);
+  }
 });
 
 test('ci.yml: every `secrets` reference (any case) is exactly secrets.GITHUB_TOKEN', () => {
