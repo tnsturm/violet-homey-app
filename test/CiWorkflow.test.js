@@ -48,16 +48,19 @@ function codeLines(t) {
   return t.split(/\r\n|\r|\n/).map((l) => l.trimEnd()).filter((l) => l !== '' && !/^\s*#/.test(l));
 }
 
+// Dependabot bumps the ref in ci.yml only: any version tag or commit SHA (with its `# vN` comment).
+const CHECKOUT = /^( *- uses: actions\/checkout)@(?:v\d+(?:\.\d+){0,2}|[0-9a-f]{40}(?: +# v[\d.]+)?)$/;
+
 /**
  * Code lines from `  report:` to the end of the file (report is the last job on purpose: nothing
- * can hide behind it).
+ * can hide behind it), with the version of actions/checkout replaced by `<ref>`.
  * @param {string} t workflow text
  * @returns {string[]}
  */
 function reportJob(t) {
   const code = codeLines(t);
   const at = code.indexOf('  report:');
-  return at === -1 ? [] : code.slice(at);
+  return at === -1 ? [] : code.slice(at).map((l) => l.replace(CHECKOUT, '$1@<ref>'));
 }
 
 /**
@@ -220,11 +223,32 @@ test('ci.yml: every `secrets` reference (any case) is exactly secrets.GITHUB_TOK
   assert.deepStrictEqual(secretViolations(text), []);
 });
 
+/** @param {string} t workflow text @returns {boolean} */
+function checksOut(t) {
+  return reportJob(t).join('\n').includes(
+    '      - uses: actions/checkout@<ref>\n        with:\n          persist-credentials: false\n');
+}
+
+test('guards: a new checkout version stays green, another action or kept credentials go red', () => {
+  const report = text.replace(/\r\n/g, '\n').split('\n  report:\n')[1];
+  const uses = /- uses: actions\/checkout@.*/.exec(report)?.[0] ?? '';
+  /** @param {string} from @param {string} to */
+  const inReport = (from, to) => mutate(report, report.replace(from, to));
+  const sha = '0123456789abcdef0123456789abcdef01234567';
+  for (const ref of ['v8', 'v8.1.0', sha, `${sha} # v8.1.0`]) {
+    assert.ok(checksOut(inReport(uses, `- uses: actions/checkout@${ref}`)), ref);
+  }
+  for (const other of ['evil/checkout@v7', 'actions/checkout-x@v7', 'actions/cache@v7', 'actions/checkout@main']) {
+    assert.ok(!checksOut(inReport(uses, `- uses: ${other}`)), other);
+  }
+  assert.ok(!checksOut(inReport('persist-credentials: false', 'persist-credentials: true')));
+});
+
 test('ci.yml: the report job runs the tested script scripts/ci/report-nightly-red.js', () => {
   // /ship review 2026-12-14, finding 3: the decision logic lives in a script with behaviour
   // tests (test/ReportNightlyRed.test.js), not as untested inline shell.
-  const job = jobLines('report');
-  assert.ok(job.some((l) => l.trim() === '- uses: actions/checkout@v7'), 'report job checks out the repo');
+  const job = reportJob(text);
+  assert.ok(checksOut(text), 'report job checks out the repo without persisting credentials');
   assert.ok(job.some((l) => l.trim() === 'run: node scripts/ci/report-nightly-red.js'),
     'report job runs `node scripts/ci/report-nightly-red.js`');
   assert.ok(!job.some((l) => !/^\s*#/.test(l) && /\bgh issue\b/.test(l)), 'no inline gh issue calls left in the job');
