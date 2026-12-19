@@ -19,25 +19,7 @@ const path = require('node:path');
 const text = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ci.yml'), 'utf8');
 const lines = text.split(/\r?\n/);
 
-const ISSUE_TITLE = 'CI nightly red';
 const IF_CONDITION = "if: always() && github.event_name == 'schedule' && needs.ci.result != 'success'";
-
-/**
- * Lines of the top-level `permissions:` block (block style), without comments/blanks.
- * @returns {string[] | null}
- */
-function topLevelPermissions() {
-  const start = lines.findIndex((l) => /^permissions:\s*$/.test(l));
-  if (start === -1) return null;
-  const body = [];
-  for (let i = start + 1; i < lines.length; i++) {
-    const l = lines[i];
-    if (l.trim() === '' || /^\s*#/.test(l)) continue;
-    if (!/^\s/.test(l)) break;
-    body.push(l.trim());
-  }
-  return body;
-}
 
 /**
  * Lines of the job `name` under `jobs:` (two-space indented key) up to the next job or EOF.
@@ -59,25 +41,6 @@ function jobLines(name) {
 /** @returns {string} text of the `report` job */
 function reportJob() {
   return jobLines('report').join('\n');
-}
-
-/**
- * Lines of the job-level `permissions:` block of job `name` (block style, trimmed), or null.
- * @param {string} name
- * @returns {string[] | null}
- */
-function jobPermissions(name) {
-  const job = jobLines(name);
-  const start = job.findIndex((l) => l === '    permissions:');
-  if (start === -1) return null;
-  const body = [];
-  for (let i = start + 1; i < job.length; i++) {
-    const l = job[i];
-    if (l.trim() === '' || /^\s*#/.test(l)) continue;
-    if (!/^ {6}\S/.test(l)) break;
-    body.push(l.trim());
-  }
-  return body;
 }
 
 /**
@@ -214,16 +177,6 @@ test('ci.yml: the report job authenticates with GITHUB_TOKEN via GH_TOKEN', () =
 
 test('ci.yml: every `secrets` reference (any case) is exactly secrets.GITHUB_TOKEN', () => {
   assert.deepStrictEqual(secretViolations(text), []);
-});
-
-test('ci.yml: a failed `gh issue list` fails the report step instead of creating a duplicate', () => {
-  // /ship review 2026-12-14, finding 2: `num=$(gh issue list ... | head -n 1)` under the default
-  // `bash -e` (no pipefail) took the exit code of `head`, so a failed list looked like "no open
-  // issue" and created a duplicate. The list must not be piped, and the step runs with pipefail.
-  // Since finding 3 the behaviour itself is tested in test/ReportNightlyRed.test.js
-  // ("a failed `gh issue list` -> not ok and no create/comment"); this pin stays as a guard.
-  const job = jobLines('report');
-  assert.ok(!job.some((l) => /\|\s*head\b/.test(l)), 'no `| head` after gh issue list');
 });
 
 test('ci.yml: the report job runs the tested script scripts/ci/report-nightly-red.js', () => {
