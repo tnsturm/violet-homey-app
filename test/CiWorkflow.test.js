@@ -19,7 +19,29 @@ const path = require('node:path');
 const text = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ci.yml'), 'utf8');
 const lines = text.split(/\r?\n/);
 
-const IF_CONDITION = "if: always() && github.event_name == 'schedule' && needs.ci.result != 'success'";
+// The whole report job, comments and blank lines aside: the only job with a write token, so every
+// line in it is approved here (whitelist). Only the checkout version may move (see CHECKOUT).
+const REPORT_JOB = `
+  report:
+    name: Issue bei nicht-gruenem Nightly-Lauf
+    needs: ci
+    if: always() && github.event_name == 'schedule' && needs.ci.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@<ref>
+        with:
+          persist-credentials: false
+      - name: Issue "CI nightly red" anlegen oder kommentieren
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: \${{ github.repository }}
+          RUN_URL: \${{ github.server_url }}/\${{ github.repository }}/actions/runs/\${{ github.run_id }}
+        run: node scripts/ci/report-nightly-red.js
+`.split('\n').slice(1, -1);
 
 /**
  * Lines of the job `name` under `jobs:` (two-space indented key) up to the next job or EOF.
@@ -181,11 +203,39 @@ test('guards: permission mutants of ci.yml are caught', () => {
   });
 });
 
-test('ci.yml: the report job runs after ci on every non-green scheduled run (failure AND cancelled)', () => {
-  const job = jobLines('report');
-  assert.ok(job.some((l) => l === '    needs: ci'), 'report job must have `needs: ci` at job level');
-  assert.ok(job.some((l) => l === `    ${IF_CONDITION}`),
-    `report job must carry \`${IF_CONDITION}\` at job level`);
+test('ci.yml: the report job is exactly the approved one and the last thing in the file', () => {
+  assert.deepStrictEqual(reportJob(text), REPORT_JOB);
+});
+
+test('guards: any extra, changed or removed line in or after the report job is caught', () => {
+  const run = '        run: node scripts/ci/report-nightly-red.js\n';
+  const mutants = [
+    mutate(run, `${run}      - run: npm ci\n`),
+    mutate(run, `${run}      - run: npx --yes some-third-party-cli\n`),
+    mutate(run, `${run}  # comment\n      - run: npm ci\n`),
+    mutate(run, `${run}  # comment\r      - run: npm ci\n`),
+    mutate(run, `${run}  other:\n    runs-on: ubuntu-latest\n`),
+    mutate('RUN_URL: ', 'RUNURL: '),
+    mutate('GH_REPO: ', 'GHREPO: '),
+    mutate('    needs: ci\n', ''),
+    mutate("    if: always() && github.event_name == 'schedule'", "    if: failure() && github.event_name == 'schedule'"),
+    mutate('persist-credentials: false', 'persist-credentials: true'),
+    mutate('      issues: write\n', '      issues: write\n      pull-requests: write\n'),
+  ];
+  mutants.forEach((t, i) => assert.notDeepStrictEqual(reportJob(t), REPORT_JOB, `mutant ${i} not caught`));
+});
+
+test('guards: a new checkout version stays green, any other action goes red', () => {
+  const report = text.replace(/\r\n/g, '\n').split('\n  report:\n')[1];
+  /** @param {string} uses @returns {string[]} report job with another checkout line */
+  const withUses = (uses) => reportJob(mutate(report, report.replace(/- uses: .*/, `- uses: ${uses}`)));
+  const sha = '0123456789abcdef0123456789abcdef01234567';
+  for (const ref of ['v8', 'v8.1.0', sha, `${sha} # v8.1.0`]) {
+    assert.deepStrictEqual(withUses(`actions/checkout@${ref}`), REPORT_JOB);
+  }
+  for (const other of ['evil/checkout@v7', 'actions/checkout-x@v7', 'actions/cache@v7', 'actions/checkout@main']) {
+    assert.notDeepStrictEqual(withUses(other), REPORT_JOB, other);
+  }
 });
 
 test('ci.yml: the ci job does not report itself (a cancelled job skips its own steps)', () => {
@@ -194,62 +244,6 @@ test('ci.yml: the ci job does not report itself (a cancelled job skips its own s
   assert.ok(!/failure\(\)/.test(ci), 'no failure() step condition inside the ci job');
 });
 
-// The env keys are the interface to scripts/ci/report-nightly-red.js (RUN_URL) and gh (GH_*).
-const REPORT_ENV = [
-  '        env:',
-  '          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}',
-  '          GH_REPO: ${{ github.repository }}',
-  '          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}',
-];
-
-/** @param {string} t workflow text @returns {string[]} the `env:` line of the report job and the lines after it */
-function reportEnv(t) {
-  const job = reportJob(t);
-  const at = job.indexOf('        env:');
-  return at === -1 ? [] : job.slice(at, at + REPORT_ENV.length);
-}
-
-test('ci.yml: the report step gets exactly GH_TOKEN, GH_REPO and RUN_URL', () => {
-  assert.deepStrictEqual(reportEnv(text), REPORT_ENV);
-});
-
-test('guards: a renamed env key of the report step is caught', () => {
-  for (const key of ['GH_TOKEN', 'GH_REPO', 'RUN_URL']) {
-    assert.notDeepStrictEqual(reportEnv(mutate(`${key}: `, `${key}X: `)), REPORT_ENV, key);
-  }
-});
-
 test('ci.yml: every `secrets` reference (any case) is exactly secrets.GITHUB_TOKEN', () => {
   assert.deepStrictEqual(secretViolations(text), []);
-});
-
-/** @param {string} t workflow text @returns {boolean} */
-function checksOut(t) {
-  return reportJob(t).join('\n').includes(
-    '      - uses: actions/checkout@<ref>\n        with:\n          persist-credentials: false\n');
-}
-
-test('guards: a new checkout version stays green, another action or kept credentials go red', () => {
-  const report = text.replace(/\r\n/g, '\n').split('\n  report:\n')[1];
-  const uses = /- uses: actions\/checkout@.*/.exec(report)?.[0] ?? '';
-  /** @param {string} from @param {string} to */
-  const inReport = (from, to) => mutate(report, report.replace(from, to));
-  const sha = '0123456789abcdef0123456789abcdef01234567';
-  for (const ref of ['v8', 'v8.1.0', sha, `${sha} # v8.1.0`]) {
-    assert.ok(checksOut(inReport(uses, `- uses: actions/checkout@${ref}`)), ref);
-  }
-  for (const other of ['evil/checkout@v7', 'actions/checkout-x@v7', 'actions/cache@v7', 'actions/checkout@main']) {
-    assert.ok(!checksOut(inReport(uses, `- uses: ${other}`)), other);
-  }
-  assert.ok(!checksOut(inReport('persist-credentials: false', 'persist-credentials: true')));
-});
-
-test('ci.yml: the report job runs the tested script scripts/ci/report-nightly-red.js', () => {
-  // /ship review 2026-12-14, finding 3: the decision logic lives in a script with behaviour
-  // tests (test/ReportNightlyRed.test.js), not as untested inline shell.
-  const job = reportJob(text);
-  assert.ok(checksOut(text), 'report job checks out the repo without persisting credentials');
-  assert.ok(job.some((l) => l.trim() === 'run: node scripts/ci/report-nightly-red.js'),
-    'report job runs `node scripts/ci/report-nightly-red.js`');
-  assert.ok(!job.some((l) => !/^\s*#/.test(l) && /\bgh issue\b/.test(l)), 'no inline gh issue calls left in the job');
 });

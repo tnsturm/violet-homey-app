@@ -67,6 +67,8 @@ jobs:
   # UND cancelled ab. Nur ein nicht-gruener nightly Cron-Lauf meldet sich: Issue
   # "CI nightly red" anlegen oder, wenn es schon offen ist, dort kommentieren — Heartbeat
   # ohne den PC (Threat-Notiz T6). Werte nur ueber env, nie per ${{ }} direkt ins Skript.
+  # test/CiWorkflow.test.js vergleicht den Job Zeile fuer Zeile mit einer Whitelist (frei
+  # sind nur Kommentare und die checkout-Version); er muss der letzte Job der Datei bleiben.
   report:
     name: Issue bei nicht-gruenem Nightly-Lauf
     needs: ci
