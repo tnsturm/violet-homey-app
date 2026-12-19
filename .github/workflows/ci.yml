@@ -82,9 +82,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      # Entscheidung list -> create/comment in scripts/ci/report-nightly-red.js, getestet in
-      # test/ReportNightlyRed.test.js (/ship-Review 2026-12-14, Befunde 2+3): ein
+      # Entscheidung list -> create/comment in scripts/ci/report-nightly-red.js: ein
       # fehlgeschlagenes `gh issue list` macht den Job rot und legt nie ein Duplikat an.
+      # test/ReportNightlyRed.test.js prueft die Entscheidung und das Skript als Prozess
+      # (Exit-Code, gh-Aufrufe; gh durch einen Stub ersetzt). Das echte gh samt Token
+      # prueft kein Test.
       - name: Issue "CI nightly red" anlegen oder kommentieren
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

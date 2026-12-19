@@ -6,8 +6,9 @@
 // open the issue "CI nightly red", or comment on it if it is already open. Called by the
 // `report` job in .github/workflows/ci.yml with GH_TOKEN (the job's GITHUB_TOKEN), GH_REPO
 // and RUN_URL in env. A failed `gh issue list` fails the job and never creates a duplicate
-// (/ship review 2026-12-14, findings 2+3). No dependencies; behaviour tested in
-// test/ReportNightlyRed.test.js with an injected gh runner.
+// (/ship review 2026-12-14, findings 2+3). No dependencies. test/ReportNightlyRed.test.js tests
+// the decision with an injected gh runner, and this file as a child process (exit code, gh
+// calls) with child_process.spawnSync stubbed. The real gh CLI is not exercised by any test.
 
 const { spawnSync } = require('node:child_process');
 

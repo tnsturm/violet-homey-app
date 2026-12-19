@@ -1,11 +1,16 @@
 'use strict';
 
 // Behaviour of scripts/ci/report-nightly-red.js (M10.7 — /ship review 2026-12-14, finding 3):
-// the list/create/comment decision of the CI `report` job, tested with an injected `gh`
-// runner so it runs the same under Node on Windows and on ubuntu CI (no bash, no stub binary).
+// the list/create/comment decision of the CI `report` job, tested with an injected `gh` runner;
+// and the script as a process (last section): exit code, RUN_URL from env, mapping of the
+// spawnSync result. Never the real `gh`, no network; same on Windows and on ubuntu CI.
 
 const { test } = require('node:test');
 const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const { reportNightlyRed, ISSUE_TITLE } = require('../scripts/ci/report-nightly-red');
 
 const RUN_URL = 'https://github.com/o/r/actions/runs/42';
@@ -94,4 +99,73 @@ test('report-nightly-red: missing run URL -> not ok and no gh call at all', () =
     assert.strictEqual(reportNightlyRed(gh.run, url).ok, false);
     assert.strictEqual(gh.calls.length, 0);
   }
+});
+
+// --- The real script file as a child process: its exit code is what makes the report job red. ---
+
+const SCRIPT = path.join(__dirname, '..', 'scripts', 'ci', 'report-nightly-red.js');
+const STUB = path.join(__dirname, 'helpers', 'ghSpawnStub.js');
+const OK = { status: 0, stdout: '' };
+const FAILED = { status: 1, stdout: '' };
+const NONE_OPEN = { status: 0, stdout: '[]' };
+const ONE_OPEN = { status: 0, stdout: JSON.stringify([{ number: 12, title: ISSUE_TITLE }]) };
+
+/**
+ * Run the script with a fresh, minimal env. PATH is an empty directory, so a real `gh` is
+ * unreachable even without the stub.
+ * @param {{ replies?: { list: object, rest: object }, runUrl?: string }} opts no `replies` = no stub
+ * @returns {{ exit: number | null, calls: string[][], output: string }}
+ */
+function runScript({ replies, runUrl }) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nightly-red-'));
+  try {
+    const log = path.join(dir, 'calls.log');
+    const emptyPath = path.join(dir, 'bin');
+    fs.mkdirSync(emptyPath);
+    fs.writeFileSync(log, '');
+    /** @type {NodeJS.ProcessEnv} */
+    const env = { PATH: emptyPath, GH_STUB_LOG: log, GH_STUB_REPLIES: JSON.stringify(replies) };
+    if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot;
+    if (runUrl !== undefined) env.RUN_URL = runUrl;
+    const r = spawnSync(process.execPath, [...(replies ? ['--require', STUB] : []), SCRIPT],
+      { cwd: dir, env, encoding: 'utf8', timeout: 30000 });
+    const calls = fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+    return { exit: r.status, calls, output: r.stdout + r.stderr };
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** @type {[string, { list: object, rest: object }, number, string[]][]} */
+const PROCESS_CASES = [
+  // '[]' on the failing lists: the status alone must decide, else a duplicate would be created.
+  ['list fails -> exit 1, no create', { list: { status: 1, stdout: '[]' }, rest: OK }, 1, ['list']],
+  ['list killed (status null) -> exit 1, no create', { list: { status: null, stdout: '[]' }, rest: OK }, 1, ['list']],
+  ['no open issue -> create, exit 0', { list: NONE_OPEN, rest: OK }, 0, ['list', 'create']],
+  ['open issue -> comment, exit 0', { list: ONE_OPEN, rest: OK }, 0, ['list', 'comment']],
+  ['create fails -> exit 1', { list: NONE_OPEN, rest: FAILED }, 1, ['list', 'create']],
+  ['comment fails -> exit 1', { list: ONE_OPEN, rest: FAILED }, 1, ['list', 'comment']],
+];
+
+for (const [name, replies, exit, subs] of PROCESS_CASES) {
+  test(`report-nightly-red process: ${name}`, () => {
+    const r = runScript({ replies, runUrl: RUN_URL });
+    assert.strictEqual(r.exit, exit, r.output);
+    assert.deepStrictEqual(r.calls.map((c) => c.slice(0, 3)), subs.map((s) => ['gh', 'issue', s]));
+    if (subs.length === 2) assert.ok(r.calls[1].join(' ').includes(RUN_URL), 'body carries RUN_URL from env');
+    if (subs[1] === 'comment') assert.strictEqual(r.calls[1][3], '12');
+  });
+}
+
+test('report-nightly-red process: RUN_URL missing -> exit 1, no gh call', () => {
+  const r = runScript({ replies: { list: NONE_OPEN, rest: OK } });
+  assert.strictEqual(r.exit, 1, r.output);
+  assert.match(r.output, /RUN_URL missing/);
+  assert.deepStrictEqual(r.calls, []);
+});
+
+test('report-nightly-red process: gh not found (real spawnSync, empty PATH) -> exit 1', () => {
+  const r = runScript({ runUrl: RUN_URL });
+  assert.strictEqual(r.exit, 1, r.output);
+  assert.match(r.output, /gh issue list failed \(status null\)/);
 });
