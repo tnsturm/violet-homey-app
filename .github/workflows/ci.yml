@@ -15,6 +15,14 @@ on:
     - cron: "17 2 * * *"
   workflow_dispatch:
 
+# M10.7 (spec docs/superpowers/specs/2026-12-14-m10.7-nightly-triage-v2-design.md §6,
+# Threat-Notiz T7): workflowweit nur lesen. Der GITHUB_TOKEN gilt pro Job fuer alle
+# Schritte, deshalb bekommt allein der Job report `issues: write` (/ship-Review 2026-12-14,
+# Befund 4) — der ci-Job (npm ci/audit, npx homey) haelt nie einen Schreib-Token.
+# Kein anderes Secret in diesem Workflow.
+permissions:
+  contents: read
+
 jobs:
   ci:
     name: Test + Typecheck + Validate
@@ -51,3 +59,39 @@ jobs:
           console.log('manifest versions in sync: ' + a);"
       - name: Validate (publish level)
         run: npx --yes homey app validate --level publish
+
+  # M10.7 (Spec §6, Nachtrag /ship-Review 2026-12-14): eigener Job statt letztem Schritt.
+  # Ein Lauf, der an timeout-minutes stirbt, endet `cancelled`, nicht `failure` — ein
+  # `if: failure()`-Schritt im ci-Job wird dann uebersprungen (beide nicht-gruenen Cron-
+  # Laeufe bisher waren cancelled). always() + needs.ci.result != 'success' deckt failure
+  # UND cancelled ab. Nur ein nicht-gruener nightly Cron-Lauf meldet sich: Issue
+  # "CI nightly red" anlegen oder, wenn es schon offen ist, dort kommentieren — Heartbeat
+  # ohne den PC (Threat-Notiz T6). Werte nur ueber env, nie per ${{ }} direkt ins Skript.
+  # test/CiWorkflow.test.js vergleicht den Job Zeile fuer Zeile mit einer Whitelist (frei
+  # sind nur Kommentare und die checkout-Version); er muss der letzte Job der Datei bleiben.
+  report:
+    name: Issue bei nicht-gruenem Nightly-Lauf
+    needs: ci
+    if: always() && github.event_name == 'schedule' && needs.ci.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Einziger Job mit Schreibrecht: Issues anlegen/kommentieren; contents: read fuer den Checkout.
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      # Nur fuer das Skript; keine Credentials im Checkout ablegen.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Entscheidung list -> create/comment in scripts/ci/report-nightly-red.js: ein
+      # fehlgeschlagenes `gh issue list` macht den Job rot und legt nie ein Duplikat an.
+      # test/ReportNightlyRed.test.js prueft die Entscheidung und das Skript als Prozess
+      # (Exit-Code, gh-Aufrufe; gh durch einen Stub ersetzt). Das echte gh samt Token
+      # prueft kein Test.
+      - name: Issue "CI nightly red" anlegen oder kommentieren
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/ci/report-nightly-red.js
